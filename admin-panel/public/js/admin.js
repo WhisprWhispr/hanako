@@ -308,6 +308,142 @@ document.addEventListener('DOMContentLoaded', () => {
     attachRowActions();
   };
 
+  // ==========================================
+  // PERMANENT DELETE HANDLERS (SWEETALERT2)
+  // ==========================================
+  let isProcessingDelete = false;
+
+  const handleDeleteMenu = async (id, publicId) => {
+    if (!id || isProcessingDelete) return;
+    isProcessingDelete = true;
+    try {
+      const res = await Swal.fire({
+        title: 'Hapus Menu Ini?',
+        text: 'Menu akan dihapus permanen dari Cloud Database Firestore.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus Permanen',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#4b5563'
+      });
+
+      if (res.isConfirmed) {
+        if (db) {
+          await db.collection('menus').doc(id).delete();
+        }
+        if (publicId) {
+          fetch('/api/upload', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ public_id: publicId })
+          }).catch(e => console.warn('Gagal menghapus foto Cloudinary:', e));
+        }
+        Swal.fire({
+          icon: 'success',
+          title: 'Berhasil Dihapus!',
+          text: 'Menu berhasil dihapus permanen dari database.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    } catch (err) {
+      console.error('Error delete menu:', err);
+      Swal.fire({
+        icon: 'error',
+        title: 'Gagal Menghapus',
+        text: err.message || 'Terjadi kesalahan sistem saat menghapus menu.',
+        confirmButtonColor: '#dfa86c'
+      });
+    } finally {
+      isProcessingDelete = false;
+    }
+  };
+
+  const handleDeleteOrder = async (id) => {
+    if (!id || isProcessingDelete) return;
+    isProcessingDelete = true;
+    try {
+      const res = await Swal.fire({
+        title: 'Hapus Pesanan Ini?',
+        text: 'Data transaksi pesanan ini akan dihapus permanen dari database.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus Permanen',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#4b5563'
+      });
+
+      if (res.isConfirmed) {
+        if (db) {
+          await db.collection('orders').doc(id).delete();
+        }
+        Swal.fire({
+          icon: 'success',
+          title: 'Pesanan Dihapus!',
+          text: 'Data pesanan berhasil dihapus permanen.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    } catch (err) {
+      console.error('Error delete order:', err);
+      Swal.fire({
+        icon: 'error',
+        title: 'Gagal Menghapus',
+        text: err.message || 'Terjadi kesalahan sistem saat menghapus pesanan.',
+        confirmButtonColor: '#dfa86c'
+      });
+    } finally {
+      isProcessingDelete = false;
+    }
+  };
+
+  const handleDeleteWithdrawal = async (id) => {
+    if (!id || isProcessingDelete) return;
+    isProcessingDelete = true;
+    try {
+      const res = await Swal.fire({
+        title: 'Hapus Riwayat Penarikan?',
+        text: 'Data riwayat penarikan ini akan dihapus permanen dari sistem.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Hapus Permanen',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#4b5563'
+      });
+
+      if (res.isConfirmed) {
+        if (db) {
+          await db.collection('withdrawals').doc(id).delete();
+        }
+        Swal.fire({
+          icon: 'success',
+          title: 'Riwayat Dihapus!',
+          text: 'Data penarikan berhasil dihapus permanen.',
+          timer: 1500,
+          showConfirmButton: false
+        });
+      }
+    } catch (err) {
+      console.error('Error delete withdrawal:', err);
+      Swal.fire({
+        icon: 'error',
+        title: 'Gagal Menghapus',
+        text: err.message || 'Terjadi kesalahan sistem saat menghapus penarikan.',
+        confirmButtonColor: '#dfa86c'
+      });
+    } finally {
+      isProcessingDelete = false;
+    }
+  };
+
+  window.handleDeleteMenu = handleDeleteMenu;
+  window.handleDeleteOrder = handleDeleteOrder;
+  window.handleDeleteWithdrawal = handleDeleteWithdrawal;
+
   // Row Event Handlers
   const attachRowActions = () => {
     // Toggle Status
@@ -360,27 +496,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Delete Menu
     document.querySelectorAll('.btn-delete').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
         const id = btn.getAttribute('data-id');
         const publicId = btn.getAttribute('data-publicid');
-
-        if (!confirm('Apakah Anda yakin ingin menghapus menu ini?')) return;
-
-        try {
-          // Delete from Firestore
-          await db.collection('menus').doc(id).delete();
-
-          // Delete from Cloudinary if public_id exists
-          if (publicId) {
-            fetch('/api/upload', {
-              method: 'DELETE',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ public_id: publicId })
-            }).catch(e => console.warn('Gagal menghapus foto Cloudinary:', e));
-          }
-        } catch (err) {
-          alert('Gagal menghapus menu: ' + err.message);
-        }
+        handleDeleteMenu(id, publicId);
       });
     });
   };
@@ -509,14 +629,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('.btn-delete-order').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
         const id = btn.getAttribute('data-id');
-        if (!confirm('Hapus transaksi pesanan ini?')) return;
-        try {
-          await db.collection('orders').doc(id).delete();
-        } catch (e) {
-          alert('Gagal menghapus: ' + e.message);
-        }
+        handleDeleteOrder(id);
       });
     });
   };
@@ -1102,24 +1218,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.querySelectorAll('.btn-delete-wd').forEach(btn => {
-      btn.addEventListener('click', async () => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
         const id = btn.getAttribute('data-id');
-        const res = await Swal.fire({
-          title: 'Hapus Riwayat Penarikan?',
-          text: 'Data riwayat penarikan ini akan dihapus dari sistem.',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonText: 'Ya, Hapus',
-          cancelButtonText: 'Batal',
-          confirmButtonColor: '#ef4444'
-        });
-        if (res.isConfirmed) {
-          try {
-            await db.collection('withdrawals').doc(id).delete();
-          } catch (e) {
-            alert('Gagal menghapus: ' + e.message);
-          }
-        }
+        handleDeleteWithdrawal(id);
       });
     });
   };
@@ -1171,8 +1273,37 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closeWithdrawModalBtn) closeWithdrawModalBtn.addEventListener('click', (e) => { e.preventDefault(); closeWithdrawView(); });
   if (cancelWithdrawBtn) cancelWithdrawBtn.addEventListener('click', (e) => { e.preventDefault(); closeWithdrawView(); });
 
-  // Delegated document click listener to guarantee opening & closing even if dynamically manipulated
+  // Delegated document click listener to guarantee opening, closing & actions even if dynamically manipulated
   document.addEventListener('click', (e) => {
+    // 1. Delete Menu Button
+    const deleteMenuBtn = e.target.closest('.btn-delete');
+    if (deleteMenuBtn) {
+      e.preventDefault();
+      const id = deleteMenuBtn.getAttribute('data-id');
+      const publicId = deleteMenuBtn.getAttribute('data-publicid');
+      handleDeleteMenu(id, publicId);
+      return;
+    }
+
+    // 2. Delete Order Button
+    const deleteOrderBtn = e.target.closest('.btn-delete-order');
+    if (deleteOrderBtn) {
+      e.preventDefault();
+      const id = deleteOrderBtn.getAttribute('data-id');
+      handleDeleteOrder(id);
+      return;
+    }
+
+    // 3. Delete Withdrawal Button
+    const deleteWdBtn = e.target.closest('.btn-delete-wd');
+    if (deleteWdBtn) {
+      e.preventDefault();
+      const id = deleteWdBtn.getAttribute('data-id');
+      handleDeleteWithdrawal(id);
+      return;
+    }
+
+    // 4. Modal Triggers & Closers
     if (e.target.closest('#triggerWithdrawModalBtn') || e.target.closest('#openWithdrawModalBtn') || e.target.closest('.btn-withdraw-action') || e.target.closest('.btn-open-withdraw')) {
       e.preventDefault();
       openWithdrawView();
