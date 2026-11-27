@@ -50,6 +50,22 @@ function formatRupiah(amount) {
   }).format(parseInt(amount));
 }
 
+// Helper generate ID Transaksi HNK (Prefix HNK- diikuti 3 huruf besar/kecil acak + 4 angka)
+function generateHnkTransactionId() {
+  const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  const lower = 'abcdefghjkmnpqrstuvwxyz';
+  const allChars = upper + lower;
+  const chars = [
+    upper.charAt(Math.floor(Math.random() * upper.length)),
+    lower.charAt(Math.floor(Math.random() * lower.length)),
+    allChars.charAt(Math.floor(Math.random() * allChars.length))
+  ];
+  chars.sort(() => Math.random() - 0.5);
+  const threeLetters = chars.join('');
+  const digits = Math.floor(1000 + Math.random() * 9000);
+  return `HNK-${threeLetters}${digits}`;
+}
+
 // Router for all endpoints
 const router = express.Router();
 
@@ -76,7 +92,7 @@ router.post('/payment/qris', async (req, res) => {
       });
     }
 
-    const txId = reference_id || `ORD-${Date.now()}`;
+    const txId = reference_id || generateHnkTransactionId();
     const payload = {
       amount: parseInt(amount),
       method: 'qris',

@@ -2707,3 +2707,312 @@ span.hide-mobile {
   }
 }
 
+/* =======================================================
+   RESPONSIVE QRIS PAYMENT & IN-PAGE RECEIPT STYLES
+   ======================================================= */
+.qris-screen-wrapper {
+  padding: 16px 12px 140px 12px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  min-height: calc(100vh - 60px) !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.qris-fullscreen-center {
+  max-width: 440px !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  background: var(--bg-card) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 20px !important;
+  padding: 24px 20px !important;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.7) !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+}
+
+.qris-qr-container {
+  display: flex !important;
+  justify-content: center !important;
+  margin-bottom: 14px !important;
+}
+
+.qris-qr-box {
+  background: #ffffff !important;
+  border-radius: 18px !important;
+  padding: 14px 14px 10px 14px !important;
+  display: inline-block !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55) !important;
+  position: relative !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.qris-code-img {
+  width: 210px !important;
+  height: 210px !important;
+  max-width: 100% !important;
+  display: block !important;
+  border-radius: 10px !important;
+  margin: 0 auto !important;
+  object-fit: contain !important;
+}
+
+.qris-qr-caption {
+  margin-top: 8px !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  color: #1a130e !important;
+  letter-spacing: 0.06em !important;
+}
+
+.qris-expired-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  background: rgba(18, 12, 9, 0.94) !important;
+  border-radius: 18px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px !important;
+  backdrop-filter: blur(5px) !important;
+  animation: fadeIn 0.3s ease !important;
+}
+
+.qris-amount-wrap {
+  text-align: center !important;
+  margin-bottom: 8px !important;
+}
+
+.qris-amount-label {
+  font-size: 0.72rem !important;
+  color: var(--text-dim) !important;
+  letter-spacing: 0.12em !important;
+  font-weight: 700 !important;
+  display: block !important;
+  margin-bottom: 2px !important;
+}
+
+.qris-amount-val {
+  font-size: 2.1rem !important;
+  color: var(--accent-gold-light) !important;
+  font-family: var(--font-display) !important;
+  font-weight: 800 !important;
+  margin: 0 !important;
+  line-height: 1.1 !important;
+}
+
+.qris-tx-copy-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 10px !important;
+  padding: 8px 12px !important;
+  margin: 10px 0 14px 0 !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+}
+
+.qris-tx-details {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 0.82rem !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.qris-tx-title {
+  color: var(--text-dim) !important;
+  font-size: 0.78rem !important;
+}
+
+.qris-tx-code {
+  color: #fff !important;
+  font-family: monospace !important;
+  letter-spacing: 0.05em !important;
+  font-size: 0.92rem !important;
+}
+
+.btn-copy-tx {
+  background: rgba(226, 168, 101, 0.16) !important;
+  border: 1px solid rgba(226, 168, 101, 0.45) !important;
+  color: var(--accent-gold-light) !important;
+  font-size: 0.76rem !important;
+  font-weight: 700 !important;
+  padding: 5px 12px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  transition: all 0.2s ease !important;
+  flex-shrink: 0 !important;
+}
+
+.btn-copy-tx:hover, .btn-copy-tx:active {
+  background: rgba(226, 168, 101, 0.28) !important;
+  color: #fff !important;
+}
+
+.btn-copy-tx.copied {
+  background: rgba(16, 185, 129, 0.2) !important;
+  border-color: #34d399 !important;
+  color: #34d399 !important;
+}
+
+.qris-countdown-badge {
+  background: rgba(239, 68, 68, 0.13) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+  padding: 7px 16px !important;
+  border-radius: 30px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  margin: 0 auto 14px auto !important;
+}
+
+.qris-countdown-badge.expired {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: #ef4444 !important;
+  color: #f87171 !important;
+}
+
+.qris-status-box {
+  background: rgba(226, 168, 101, 0.08) !important;
+  border: 1px solid rgba(226, 168, 101, 0.25) !important;
+  color: var(--accent-gold) !important;
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  font-size: 0.86rem !important;
+  font-weight: 600 !important;
+  margin-bottom: 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+}
+
+.btn-qris-check {
+  width: 100% !important;
+  padding: 13px 18px !important;
+  font-size: 0.94rem !important;
+  font-weight: 700 !important;
+  border-radius: 12px !important;
+  min-height: 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  cursor: pointer !important;
+}
+
+.qris-guide-box {
+  background: rgba(0, 0, 0, 0.28) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px !important;
+  padding: 12px 14px !important;
+  margin-top: 16px !important;
+  text-align: left !important;
+  font-size: 0.78rem !important;
+  color: var(--text-muted) !important;
+  line-height: 1.5 !important;
+  box-sizing: border-box !important;
+}
+
+.qris-guide-header {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  color: #fff !important;
+  font-size: 0.82rem !important;
+  margin-bottom: 6px !important;
+}
+
+.qris-guide-steps {
+  margin: 0 !important;
+  padding-left: 18px !important;
+}
+
+.qris-guide-steps li {
+  margin-bottom: 3px !important;
+}
+
+/* Success View in QRIS */
+.qris-success-container {
+  animation: modalScaleIn 0.3s ease-out !important;
+}
+
+.success-header-badge {
+  text-align: center !important;
+  margin-bottom: 16px !important;
+}
+
+.success-check-icon {
+  font-size: 3.2rem !important;
+  color: #34d399 !important;
+  filter: drop-shadow(0 0 15px rgba(52, 211, 153, 0.4)) !important;
+}
+
+.receipt-success-card {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid var(--border-subtle) !important;
+  border-radius: 14px !important;
+  padding: 16px !important;
+  margin-top: 12px !important;
+  box-sizing: border-box !important;
+}
+
+.receipt-row {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 6px 0 !important;
+  font-size: 0.86rem !important;
+  color: var(--text-muted) !important;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+.shake {
+  animation: shake 0.45s ease-in-out !important;
+  border-color: #f59e0b !important;
+}
+
+/* Mobile Screens Optimization */
+@media (max-width: 480px) {
+  .qris-screen-wrapper {
+    padding: 10px 8px 135px 8px !important;
+  }
+  .qris-fullscreen-center {
+    padding: 16px 12px !important;
+    border-radius: 16px !important;
+  }
+  .qris-code-img {
+    width: 190px !important;
+    height: 190px !important;
+  }
+  .qris-amount-val {
+    font-size: 1.85rem !important;
+  }
+  .btn-qris-check {
+    padding: 12px !important;
+    font-size: 0.88rem !important;
+  }
+}
+

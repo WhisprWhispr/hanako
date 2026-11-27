@@ -535,9 +535,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ordersTableBody.innerHTML = filtered.map(order => {
       const isPaid = order.status === 'PAID';
-      const statusBadge = isPaid ?
-        `<span class="status-badge status-available"><i class="fa-solid fa-check"></i> LUNAS (QRIS)</span>` :
-        `<span class="status-badge status-empty"><i class="fa-solid fa-clock"></i> PENDING</span>`;
+      const isExpired = order.status === 'EXPIRED';
+      let statusBadge = '';
+      if (isPaid) {
+        statusBadge = `<span class="status-badge status-available"><i class="fa-solid fa-check"></i> LUNAS (QRIS)</span>`;
+      } else if (isExpired) {
+        statusBadge = `<span class="status-badge status-empty" style="color: #f87171; border-color: rgba(239,68,68,0.4);"><i class="fa-solid fa-clock-rotate-left"></i> EXPIRED</span>`;
+      } else {
+        statusBadge = `<span class="status-badge status-empty"><i class="fa-solid fa-clock"></i> PENDING</span>`;
+      }
 
       const itemsSummary = (order.items || []).map(i => `${i.name} (x${i.qty})`).join(', ');
 
@@ -549,9 +555,18 @@ document.addEventListener('DOMContentLoaded', () => {
         dateStr = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
       }
 
+      const txId = order.transactionId || order.id;
+
       return `
         <tr>
-          <td><strong style="color: var(--accent-gold); font-size: 0.88rem;">${order.transactionId || order.id}</strong></td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <strong style="color: var(--accent-gold); font-size: 0.88rem; font-family: monospace;">${txId}</strong>
+              <button type="button" class="btn-copy-admin-tx" data-txid="${txId}" title="Salin ID Transaksi" style="background: rgba(226, 168, 101, 0.15); border: 1px solid rgba(226, 168, 101, 0.35); color: var(--accent-gold-light); font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; cursor: pointer;">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+            </div>
+          </td>
           <td style="font-size: 0.82rem; color: var(--text-muted);">${dateStr}</td>
           <td>
             <strong style="color: #fff; font-size: 0.92rem;">${order.customerName || '-'}</strong>
@@ -579,6 +594,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }).join('');
 
     // Attach Action Listeners for Orders
+    document.querySelectorAll('.btn-copy-admin-tx').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const txId = btn.getAttribute('data-txid');
+        if (!txId) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txId);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = txId;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          btn.innerHTML = `<i class="fa-solid fa-check" style="color: #34d399;"></i>`;
+          setTimeout(() => {
+            btn.innerHTML = `<i class="fa-regular fa-copy"></i>`;
+          }, 1800);
+        } catch (err) {
+          console.warn('Copy err:', err);
+        }
+      });
+    });
     document.querySelectorAll('.btn-mark-paid').forEach(btn => {
       btn.addEventListener('click', async () => {
         const id = btn.getAttribute('data-id');

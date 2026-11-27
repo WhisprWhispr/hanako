@@ -102,13 +102,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ordersListContainer.innerHTML = orders.map(order => {
       const isPaid = order.status === 'PAID' || order.status === 'confirmed' || order.status === 'SETTLEMENT';
-      const statusBadge = isPaid ?
-        `<span style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;">
+      const orderDateMs = order.createdAt ? (order.createdAt.toDate ? order.createdAt.toDate().getTime() : new Date(order.createdAt).getTime()) : 0;
+      const isExpired = order.status === 'EXPIRED' || (!isPaid && orderDateMs > 0 && (Date.now() - orderDateMs) > 3600000);
+      const txId = order.transactionId || order.id;
+
+      let statusBadge = '';
+      if (isPaid) {
+        statusBadge = `<span style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;">
           <i class="fa-solid fa-circle-check"></i> LUNAS (QRIS)
-        </span>` :
-        `<span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;">
+        </span>`;
+      } else if (isExpired) {
+        statusBadge = `<span style="background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;">
+          <i class="fa-solid fa-clock-rotate-left"></i> KEDALUWARSA (1 JAM)
+        </span>`;
+      } else {
+        statusBadge = `<span style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 700;">
           <i class="fa-solid fa-clock"></i> MENUNGGU PEMBAYARAN
         </span>`;
+      }
 
       const itemsSummary = (order.items || []).map(i => `${i.name} (x${i.qty})`).join(', ') || 'Menu Kopi Hanako';
 
@@ -117,8 +128,13 @@ document.addEventListener('DOMContentLoaded', () => {
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; flex-wrap: wrap; gap: 10px;">
             <div>
               <span style="font-size: 0.78rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.05em; display: block;">ID TRANSAKSI</span>
-              <strong style="color: #fff; font-size: 1.05rem; letter-spacing: 0.03em;">${order.transactionId || order.id}</strong>
-              <span style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-top: 3px;">
+                <strong style="color: #fff; font-size: 1.05rem; letter-spacing: 0.03em; font-family: monospace;">${txId}</strong>
+                <button type="button" class="btn-copy-history-tx" data-txid="${txId}" title="Salin ID Transaksi" style="background: rgba(226, 168, 101, 0.16); border: 1px solid rgba(226, 168, 101, 0.4); color: var(--accent-gold-light); font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                  <i class="fa-regular fa-copy"></i> <span>Salin</span>
+                </button>
+              </div>
+              <span style="display: block; font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">
                 <i class="fa-regular fa-calendar-days" style="color: var(--accent-gold); margin-right: 4px;"></i> ${formatDate(order.createdAt)}
               </span>
             </div>
@@ -142,13 +158,13 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
 
             <div style="display: flex; gap: 8px;">
-              ${!isPaid ? `
-                <button type="button" class="btn btn-outline btn-check-status" data-txid="${order.transactionId || order.id}" style="padding: 7px 14px; font-size: 0.82rem; border-color: var(--accent-gold); color: var(--accent-gold-light);">
+              ${(!isPaid && !isExpired) ? `
+                <button type="button" class="btn btn-outline btn-check-status" data-txid="${txId}" style="padding: 7px 14px; font-size: 0.82rem; border-color: var(--accent-gold); color: var(--accent-gold-light);">
                   <i class="fa-solid fa-arrows-rotate"></i> Cek Status
                 </button>
               ` : ''}
 
-              <button type="button" class="btn btn-primary btn-view-receipt" data-txid="${order.transactionId || order.id}" style="padding: 7px 16px; font-size: 0.82rem;">
+              <button type="button" class="btn btn-primary btn-view-receipt" data-txid="${txId}" style="padding: 7px 16px; font-size: 0.82rem;">
                 <i class="fa-solid fa-receipt"></i> Lihat Struk
               </button>
             </div>
@@ -163,6 +179,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Receipt & Status Action Listeners
   const attachReceiptEvents = () => {
+    // Copy Transaction ID Buttons
+    document.querySelectorAll('.btn-copy-history-tx').forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const txId = btn.getAttribute('data-txid');
+        if (!txId) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txId);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = txId;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          const origHtml = btn.innerHTML;
+          btn.innerHTML = `<i class="fa-solid fa-check" style="color: #34d399;"></i> <span style="color: #34d399;">Tersalin!</span>`;
+          setTimeout(() => {
+            btn.innerHTML = origHtml;
+          }, 2000);
+        } catch (err) {
+          console.warn('Copy err:', err);
+        }
+      });
+    });
+
     // View Receipt
     document.querySelectorAll('.btn-view-receipt').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -236,9 +282,14 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
 
       <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 14px; border-bottom: 1px dashed var(--border-subtle); padding-bottom: 10px;">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
           <span>No. Transaksi:</span>
-          <strong style="color: #fff;">${order.transactionId || order.id}</strong>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <strong style="color: #fff; font-family: monospace;">${order.transactionId || order.id}</strong>
+            <button type="button" id="btnReceiptCopyTx" style="background: rgba(226, 168, 101, 0.16); border: 1px solid rgba(226, 168, 101, 0.4); color: var(--accent-gold-light); font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 3px;">
+              <i class="fa-regular fa-copy"></i> <span>Salin</span>
+            </button>
+          </div>
         </div>
         <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
           <span>Tanggal:</span>
@@ -274,6 +325,33 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
 
     receiptModal.classList.add('active');
+    const btnReceiptCopy = document.getElementById('btnReceiptCopyTx');
+    if (btnReceiptCopy) {
+      btnReceiptCopy.addEventListener('click', async () => {
+        const txId = order.transactionId || order.id;
+        if (!txId) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(txId);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = txId;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+          }
+          btnReceiptCopy.innerHTML = `<i class="fa-solid fa-check" style="color: #34d399;"></i> <span style="color: #34d399;">Tersalin!</span>`;
+          setTimeout(() => {
+            btnReceiptCopy.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Salin</span>`;
+          }, 2000);
+        } catch (err) {
+          console.warn('Copy err:', err);
+        }
+      });
+    }
   };
 
   // Close Receipt Modal
