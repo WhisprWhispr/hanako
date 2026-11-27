@@ -2773,13 +2773,18 @@ span.hide-mobile {
   inset: 0 !important;
   background: rgba(18, 12, 9, 0.94) !important;
   border-radius: 18px !important;
-  display: flex !important;
+  display: none !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
   padding: 16px !important;
   backdrop-filter: blur(5px) !important;
   animation: fadeIn 0.3s ease !important;
+  z-index: 10 !important;
+}
+
+.qris-expired-overlay.active {
+  display: flex !important;
 }
 
 .qris-amount-wrap {
@@ -2867,9 +2872,9 @@ span.hide-mobile {
 }
 
 .qris-countdown-badge {
-  background: rgba(239, 68, 68, 0.13) !important;
-  border: 1px solid rgba(239, 68, 68, 0.35) !important;
-  color: #fca5a5 !important;
+  background: rgba(226, 168, 101, 0.12) !important;
+  border: 1px solid rgba(226, 168, 101, 0.38) !important;
+  color: #f5cf9e !important;
   padding: 7px 16px !important;
   border-radius: 30px !important;
   font-size: 0.82rem !important;
@@ -2881,10 +2886,19 @@ span.hide-mobile {
   margin: 0 auto 14px auto !important;
 }
 
+.qris-countdown-badge strong {
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
 .qris-countdown-badge.expired {
-  background: rgba(239, 68, 68, 0.25) !important;
+  background: rgba(239, 68, 68, 0.22) !important;
   border-color: #ef4444 !important;
-  color: #f87171 !important;
+  color: #fca5a5 !important;
+}
+
+.qris-countdown-badge.expired strong {
+  color: #fca5a5 !important;
 }
 
 .qris-status-box {

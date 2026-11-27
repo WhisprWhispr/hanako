@@ -445,8 +445,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (qrisActiveView) qrisActiveView.style.display = 'block';
     if (qrisSuccessView) qrisSuccessView.style.display = 'none';
-    if (qrisExpiredOverlay) qrisExpiredOverlay.style.display = 'none';
-    if (qrisTimerBadge) qrisTimerBadge.classList.remove('expired');
+    if (qrisExpiredOverlay) {
+      qrisExpiredOverlay.classList.remove('active');
+      qrisExpiredOverlay.style.setProperty('display', 'none', 'important');
+    }
+    if (qrisTimerBadge) {
+      qrisTimerBadge.className = 'qris-countdown-badge';
+      qrisTimerBadge.innerHTML = `<i class="fa-regular fa-clock"></i> <span>Selesaikan pembayaran dalam:</span> <strong id="qrisCountdown">60:00</strong>`;
+    }
 
     if (qrisImage) qrisImage.src = paymentInfo.qrCodeUrl || '';
     if (qrisAmount) qrisAmount.textContent = paymentInfo.totalFormatted || formatRupiah(paymentInfo.amount || totalAmount);
@@ -463,7 +469,8 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
         const s = (timeLeft % 60).toString().padStart(2, '0');
-        if (qrisCountdown) qrisCountdown.textContent = `${m}:${s}`;
+        const countdownEl = document.getElementById('qrisCountdown');
+        if (countdownEl) countdownEl.textContent = `${m}:${s}`;
       }
     }, 1000);
 
@@ -497,12 +504,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 1. Tampilkan overlay kedaluwarsa pada QR
     const qrisExpiredOverlay = document.getElementById('qrisExpiredOverlay');
-    if (qrisExpiredOverlay) qrisExpiredOverlay.style.display = 'flex';
+    if (qrisExpiredOverlay) {
+      qrisExpiredOverlay.classList.add('active');
+      qrisExpiredOverlay.style.setProperty('display', 'flex', 'important');
+    }
 
     // 2. Tandai badge timer
     const qrisTimerBadge = document.getElementById('qrisTimerBadge');
     if (qrisTimerBadge) {
-      qrisTimerBadge.classList.add('expired');
+      qrisTimerBadge.className = 'qris-countdown-badge expired';
       qrisTimerBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Waktu 1 Jam Telah Habis (Kedaluwarsa)</strong>`;
     }
 

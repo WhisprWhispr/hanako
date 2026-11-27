@@ -23,13 +23,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }).format(num || 0);
   };
 
+  // Helper Ekstraksi Timestamp Milliseconds dari berbagai format (Firestore / ISO / Epoch)
+  const getTimestampMs = (val) => {
+    if (!val) return Date.now();
+    if (typeof val === 'number') return val;
+    if (val.toMillis && typeof val.toMillis === 'function') return val.toMillis();
+    if (val.toDate && typeof val.toDate === 'function') return val.toDate().getTime();
+    if (val.seconds !== undefined) return val.seconds * 1000;
+    if (val._seconds !== undefined) return val._seconds * 1000;
+    const ms = new Date(val).getTime();
+    return isNaN(ms) ? Date.now() : ms;
+  };
+
   // Format Tanggal
   const formatDate = (dateVal) => {
     if (!dateVal) return '-';
-    let d = dateVal;
-    if (dateVal.toDate) d = dateVal.toDate();
-    else if (typeof dateVal === 'string' || typeof dateVal === 'number') d = new Date(dateVal);
-    
+    const ms = getTimestampMs(dateVal);
+    const d = new Date(ms);
     return d.toLocaleString('id-ID', {
       day: 'numeric',
       month: 'long',
@@ -106,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     ordersListContainer.innerHTML = orders.map(order => {
       const isPaid = order.status === 'PAID' || order.status === 'confirmed' || order.status === 'SETTLEMENT';
-      const orderDateMs = order.createdAt ? (order.createdAt.toDate ? order.createdAt.toDate().getTime() : new Date(order.createdAt).getTime()) : 0;
+      const orderDateMs = getTimestampMs(order.createdAt);
       const isExpired = order.status === 'EXPIRED' || (!isPaid && orderDateMs > 0 && (Date.now() - orderDateMs) > 3600000);
       const txId = order.transactionId || order.id;
 
@@ -384,9 +394,12 @@ document.addEventListener('DOMContentLoaded', () => {
   // Handle Payment Expired di Layar QRIS Riwayat
   const handlePaymentExpiredRiwayat = (txId) => {
     stopPolling();
-    if (qrisExpiredOverlay) qrisExpiredOverlay.style.display = 'flex';
+    if (qrisExpiredOverlay) {
+      qrisExpiredOverlay.classList.add('active');
+      qrisExpiredOverlay.style.setProperty('display', 'flex', 'important');
+    }
     if (qrisTimerBadge) {
-      qrisTimerBadge.classList.add('expired');
+      qrisTimerBadge.className = 'qris-countdown-badge expired';
       qrisTimerBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Waktu 1 Jam Telah Habis (Kedaluwarsa)</strong>`;
     }
     if (qrisStatusPill) {
@@ -515,7 +528,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (qrisActiveView) qrisActiveView.style.display = 'block';
     if (qrisSuccessView) qrisSuccessView.style.display = 'none';
-    if (qrisExpiredOverlay) qrisExpiredOverlay.style.display = 'none';
+    if (qrisExpiredOverlay) {
+      qrisExpiredOverlay.classList.remove('active');
+      qrisExpiredOverlay.style.setProperty('display', 'none', 'important');
+    }
     if (qrisExpiredActions) qrisExpiredActions.style.display = 'none';
 
     if (qrisImage) qrisImage.src = qrUrl;
@@ -523,7 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (qrisTxIdDisplay) qrisTxIdDisplay.textContent = txId;
 
     if (qrisTimerBadge) {
-      qrisTimerBadge.classList.remove('expired');
+      qrisTimerBadge.className = 'qris-countdown-badge';
       qrisTimerBadge.innerHTML = `<i class="fa-regular fa-clock"></i> <span>Selesaikan pembayaran dalam:</span> <strong id="qrisCountdown">60:00</strong>`;
     }
 
@@ -567,7 +583,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Fungsi Lanjutkan Pembayaran (Hanya jika belum kedaluwarsa)
   const continuePayment = async (order) => {
     const txId = order.transactionId || order.id;
-    const orderDateMs = order.createdAt ? (order.createdAt.toDate ? order.createdAt.toDate().getTime() : new Date(order.createdAt).getTime()) : 0;
+    const orderDateMs = getTimestampMs(order.createdAt);
     const elapsedSeconds = orderDateMs > 0 ? Math.floor((Date.now() - orderDateMs) / 1000) : 0;
     const remainingSeconds = 3600 - elapsedSeconds;
 
@@ -619,7 +635,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Open Receipt Modal
   const openReceiptModal = (order) => {
     const isPaid = order.status === 'PAID' || order.status === 'confirmed';
-    const orderDateMs = order.createdAt ? (order.createdAt.toDate ? order.createdAt.toDate().getTime() : new Date(order.createdAt).getTime()) : 0;
+    const orderDateMs = getTimestampMs(order.createdAt);
     const isExpired = order.status === 'EXPIRED' || (!isPaid && orderDateMs > 0 && (Date.now() - orderDateMs) > 3600000);
 
     const itemsHtml = (order.items || []).map(i => `
