@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Riwayat Transaksi — HANAKO KOPI</title>
+  
+  <link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css?v=20261127_3">
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="/" class="brand-logo-wrap">
+        <img src="/images/logo.jpg" alt="Logo" class="brand-logo-img">
+        <div class="brand-text">
+          <h1>HANAKO</h1>
+          <span>KOPI</span>
+        </div>
+      </a>
+
+      <div class="nav-actions">
+        <a href="/" class="btn btn-primary nav-btn-cart" title="Kembali ke Beranda">
+          <i class="fa-solid fa-arrow-left"></i> <span class="nav-btn-text">Menu Kopi</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" style="padding-top: 120px; padding-bottom: 80px; min-height: 85vh;">
+    <div class="section-header" style="margin-bottom: 36px;">
+      <span class="section-tag">Status & Faktur Pesanan</span>
+      <h1 style="font-size: 2.4rem; color: #fff;">Riwayat Transaksi Kopi</h1>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-top: 8px;">
+        Pantau status pesanan dan e-struk pembayaran QRIS Anda secara realtime.
+      </p>
+    </div>
+
+    <!-- Search / Filter Card -->
+    <div style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 24px; max-width: 720px; margin: 0 auto 36px; box-shadow: var(--shadow-warm);">
+      <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+        <div style="position: relative; flex-grow: 1;">
+          <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-dim);"></i>
+          <input type="text" id="orderSearchInput" class="form-control" placeholder="Cari nomor WhatsApp atau ID Transaksi (ORD-...)" style="padding-left: 44px;">
+        </div>
+        <button id="searchOrderBtn" class="btn btn-primary" style="padding: 11px 24px;">
+          <i class="fa-solid fa-filter"></i> Cari Pesanan
+        </button>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--text-dim); margin-top: 10px;">
+        <i class="fa-solid fa-circle-info" style="color: var(--accent-gold);"></i> Pesanan dari perangkat ini dimuat otomatis secara otomatis di bawah.
+      </p>
+    </div>
+
+    <!-- Orders List Container -->
+    <div id="ordersListContainer" style="max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+      <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+        <div class="spinner" style="width: 32px; height: 32px; border-width: 2px;"></div>
+        Memuat riwayat transaksi...
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Detail Struk / E-Receipt -->
+  <div id="receiptModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 480px; padding: 28px;">
+      <div class="modal-header">
+        <h3 style="font-size: 1.2rem; color: #fff;"><i class="fa-solid fa-receipt" style="color: var(--accent-gold);"></i> Bukti Pembayaran Digital</h3>
+        <button type="button" class="close-modal-btn" id="closeReceiptBtn">&times;</button>
+      </div>
+
+      <div id="receiptBody" style="background: #17110c; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px;">
+        <!-- Filled by JS -->
+      </div>
+
+      <div style="margin-top: 20px; display: flex; gap: 12px;">
+        <button type="button" class="btn btn-outline" id="printReceiptBtn" style="flex: 1;">
+          <i class="fa-solid fa-print"></i> Cetak / Simpan
+        </button>
+        <button type="button" class="btn btn-primary" id="closeReceiptModalBtn" style="flex: 1;">
+          Selesai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer" style="padding: 30px 0;">
+    <div class="container" style="text-align: center; font-size: 0.85rem; color: var(--text-dim);">
+      <p>&copy; 2026 HANAKO KOPI — Pembayaran Otomatis QRIS</p>
+    </div>
+  </footer>
+
+  <!-- App Database Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- App Scripts -->
+  <script src="/js/firebase-config.js?v=20261127_3"></script>
+  <script src="/js/riwayat.js?v=20261127_3"></script>
+</body>
+</html>

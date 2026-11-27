@@ -1,0 +1,30 @@
+[build]
+  publish = "dist"
+  functions = "netlify/functions"
+  command = "node build-netlify.js"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Redirect semua panggilan API ke Netlify Serverless Functions
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/api/:splat"
+  status = 200
+
+# Riwayat pesanan
+[[redirects]]
+  from = "/riwayat"
+  to = "/riwayat.html"
+  status = 200
+
+# Panel Kelola Admin
+[[redirects]]
+  from = "/admin"
+  to = "/admin/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/admin/*"
+  to = "/admin/:splat"
+  status = 200

@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HANAKO KOPI — Good Coffee • Good Mood</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- SweetAlert2 (for elegant alerts & receipts like in travellombok1) -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css?v=20261127_8">
+</head>
+<body>
+
+  <!-- ==================== NAVBAR ==================== -->
+  <nav class="navbar">
+    <div class="container nav-container">
+      <a href="#home" class="brand-logo-wrap">
+        <img src="/images/logo.jpg" alt="Hanako Kopi Logo" class="brand-logo-img">
+        <div class="brand-text">
+          <h1>HANAKO</h1>
+          <span>KOPI</span>
+        </div>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#home" class="nav-link active">Beranda</a></li>
+        <li><a href="#about" class="nav-link">Tentang Kami</a></li>
+        <li><a href="#menu" class="nav-link">Menu Kopi</a></li>
+        <li><a href="#experience" class="nav-link">Keunggulan</a></li>
+        <li><a href="#contact" class="nav-link">Lokasi</a></li>
+        <li><a href="/riwayat" class="nav-link" style="color: var(--accent-gold-light); font-weight: 600;"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Pesanan</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/riwayat" class="btn btn-outline nav-btn-riwayat" title="Lihat Riwayat Pesanan">
+          <i class="fa-solid fa-clock-rotate-left"></i> <span class="nav-btn-text">Riwayat</span>
+        </a>
+
+        <!-- Cart Trigger Button -->
+        <button id="openCartBtn" class="btn btn-primary nav-btn-cart">
+          <i class="fa-solid fa-bag-shopping"></i> <span class="nav-btn-text">Keranjang</span>
+          <span id="cartCountBadge" class="cart-badge-pill" style="display: none;">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== HERO SECTION ==================== -->
+  <header id="home" class="hero-section wood-slats-bg">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge">
+          <i class="fa-solid fa-sparkles"></i> GOOD COFFEE • GOOD MOOD
+        </div>
+        <h1 class="hero-title">
+          Seduhan Kopi Mantap, <span class="gold-gradient-text">Obrolan Khas Angkringan</span>
+        </h1>
+        <p class="hero-subtitle">
+          Nikmati racikan kopi nikmat, wedangan hangat, dan cemilan khas angkringan yang bikin betah nongkrong bareng kawan. Pesan langsung dari meja via <strong>QRIS Instan</strong>!
+        </p>
+
+        <div class="hero-actions">
+          <a href="#menu" class="btn btn-primary">
+            <i class="fa-solid fa-mug-hot"></i> Pesan Menu Angkringan
+          </a>
+          <a href="/riwayat" class="btn btn-outline">
+            <i class="fa-solid fa-receipt"></i> Cek Riwayat Transaksi
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <h3>100%</h3>
+            <p>Rasa Mantap</p>
+          </div>
+          <div class="stat-item">
+            <h3>QRIS</h3>
+            <p>Otomatis & Realtime</p>
+          </div>
+          <div class="stat-item">
+            <h3>Murah</h3>
+            <p>Harga Merakyat</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-sign-wrapper">
+        <div class="sign-ambient-glow"></div>
+        <div class="sign-outer-ring">
+          <img src="/images/logo.jpg" alt="Logo Hanako Kopi Asli" class="sign-logo-img">
+        </div>
+        <div class="floating-pill pill-1">
+          <i class="fa-solid fa-qrcode" style="color: #e2a865;"></i>
+          <span>Bayar Otomatis via QRIS</span>
+        </div>
+        <div class="floating-pill pill-2">
+          <i class="fa-solid fa-heart" style="color: #e2a865;"></i>
+          <span>Brewed with Passion</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TENTANG KAMI ==================== -->
+  <section id="about" class="section">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-img-box">
+          <img src="/images/logo.jpg" alt="Hanako Kopi Interior">
+        </div>
+        <div class="about-content">
+          <span class="section-tag">Cerita Angkringan Kami</span>
+          <h2 class="section-title">Hangatnya Obrolan & Seduhan Khas Angkringan</h2>
+          <p class="section-desc">
+            Hanako Kopi hadir dengan konsep angkringan yang ramah, santai, dan bersahabat. Di sini, secangkir kopi adalah alasan terbaik untuk berkumpul lesehan bareng kawan, bertukar cerita, dan melepas penat malam dengan suasana guyub yang bikin rindu.
+          </p>
+          
+          <div class="about-features">
+            <div class="about-feature-item">
+              <i class="fa-solid fa-mug-hot"></i>
+              <h4>Kopi Seduh & Wedangan</h4>
+              <p>Dari kopi hitam tubruk, kopi susu aren, hingga jahe rempah hangat yang melegakan tenggorokan.</p>
+            </div>
+            <div class="about-feature-item">
+              <i class="fa-solid fa-users"></i>
+              <h4>Nongkrong Lesehan Santai</h4>
+              <p>Tempat asik buat ngobrol santai, lesehan nyaman di bawah angin malam bareng sahabat.</p>
+            </div>
+            <div class="about-feature-item">
+              <i class="fa-solid fa-credit-card"></i>
+              <h4>QRIS Instant Pay</h4>
+              <p>Bayar langsung dari tempat duduk pakai QRIS, cepat tanpa repot cari uang pas.</p>
+            </div>
+            <div class="about-feature-item">
+              <i class="fa-solid fa-utensils"></i>
+              <h4>Cemilan & Bakaran</h4>
+              <p>Aneka gorengan gurih, sate-satean bakaran, dan cemilan khas angkringan yang pas buat teman ngopi.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MENU CATALOG ==================== -->
+  <section id="menu" class="section wood-slats-bg">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Koleksi Menu Pilihan</span>
+        <h2 class="section-title">Menu Favorit Hanako Kopi</h2>
+        <p class="section-desc">Pilih menu favoritmu, tambahkan ke pesanan, dan bayar praktis via QRIS.</p>
+      </div>
+
+      <!-- =======================================================
+           PANEL KONTROL REFRESH OTOMATIS (GAYA BAPAS MEDAN NODE)
+           ======================================================= -->
+      <div class="web-refresh-panel" id="webRefreshPanel">
+        <div class="refresh-panel-left">
+          <div class="refresh-live-indicator">
+            <span class="refresh-pulse-dot" id="webRefreshPulseDot"></span>
+            <span class="refresh-status-text" id="webRefreshStatusText">Pembaruan Menu: <strong>1 Detik (Real-Time)</strong></span>
+          </div>
+          <span class="refresh-counter-badge" id="webRefreshCounterBadge" title="Hitung mundur refresh menu berikutnya">1s</span>
+          <span class="refresh-last-time" id="webRefreshLastTime" title="Waktu sinkronisasi menu terakhir">
+            <i class="fa-regular fa-clock"></i> <span id="webRefreshLastTimeText">Memuat...</span>
+          </span>
+        </div>
+
+        <div class="refresh-panel-right">
+          <div class="refresh-mode-selector">
+            <label for="webRefreshModeSelect">
+              <i class="fa-solid fa-sliders" style="color:var(--accent-gold);"></i> Interval:
+            </label>
+            <select id="webRefreshModeSelect" class="refresh-select" onchange="changeWebRefreshMode(this.value)">
+              <option value="1s" selected>⚡ Otomatis 1 Detik (Default)</option>
+              <option value="5m">⏱️ Otomatis 5 Menit</option>
+              <option value="manual">⏸️ Manual / Jeda</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-refresh-manual" onclick="triggerWebManualRefresh()" id="btnWebManualRefresh" title="Segarkan menu dan ketersediaan stok sekarang secara instan">
+            <i class="fa-solid fa-arrows-rotate" id="iconWebManualRefresh"></i>
+            <span class="btn-refresh-text">Refresh Menu</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="menu-controls">
+        <div class="category-tabs" id="categoryTabs">
+          <button class="category-btn active" data-category="all">Semua Menu</button>
+          <button class="category-btn" data-category="Signature">Kopi Khas Hanako</button>
+          <button class="category-btn" data-category="Espresso">Kopi Seduh & Tubruk</button>
+          <button class="category-btn" data-category="Manual Brew">Wedangan & Jahe</button>
+          <button class="category-btn" data-category="Non-Coffee">Susu & Teh Segar</button>
+          <button class="category-btn" data-category="Food & Pastry">Makanan & Bakaran</button>
+        </div>
+
+        <div class="menu-search-wrapper">
+          <i class="fa-solid fa-magnifying-glass search-icon"></i>
+          <input type="text" id="menuSearch" class="menu-search-input" placeholder="Cari kopi atau menu favoritmu...">
+        </div>
+      </div>
+
+      <!-- Menu Grid (Populated dynamically via Firestore / Cloudinary) -->
+      <div class="menu-grid" id="menuGrid">
+        <div class="loading-box">
+          <div class="spinner"></div>
+          <p>Memuat menu lezat Hanako Kopi...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== KEUNGGULAN ==================== -->
+  <section id="experience" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Kenapa Hanako Kopi?</span>
+        <h2 class="section-title">Kopi Mantap, Suasana Angkringan Guyub</h2>
+        <p class="section-desc">Kombinasi rasa seduhan nikmat dan keakraban angkringan yang bikin betah berlama-lama.</p>
+      </div>
+
+      <div class="experience-grid">
+        <div class="exp-card">
+          <div class="exp-icon-wrap">
+            <i class="fa-solid fa-mug-hot"></i>
+          </div>
+          <h3>Racikan Kopi Mantap</h3>
+          <p style="color: var(--text-muted); margin-top: 10px;">
+            Kopi seduh dengan aroma kuat, rasa bold yang khas, dan manis legit gula aren asli yang pas di lidah penikmat kopi.
+          </p>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-icon-wrap">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <h3>Pesan & Bayar QRIS Cepat</h3>
+          <p style="color: var(--text-muted); margin-top: 10px;">
+            Pesan kopi dan cemilan langsung dari tempat duduk dengan sistem QRIS otomatis tanpa repot antre uang kembalian.
+          </p>
+        </div>
+
+        <div class="exp-card">
+          <div class="exp-icon-wrap">
+            <i class="fa-solid fa-users"></i>
+          </div>
+          <h3>Lesehan Nyaman & Santai</h3>
+          <p style="color: var(--text-muted); margin-top: 10px;">
+            Suasana outdoor santai dengan hembusan angin malam yang sejuk, tikar lesehan nyaman, dan colokan listrik buat nobar atau ngobrol seru.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== INFORMASI & LOKASI ==================== -->
+  <section id="contact" class="section" style="background: rgba(0,0,0,0.3);">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-tag">Kunjungi Kami</span>
+        <h2 class="section-title">Lokasi Angkringan & Jam Buka</h2>
+        <p class="section-desc">Mampir dan rasakan langsung kehangatan secangkir kopi seduh Hanako Kopi.</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-list">
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="info-content">
+              <h4>Jam Operasional</h4>
+              <p>Senin – Jumat : 17.00 – 02.00 WIB (Buka Sore s/d Dini Hari)</p>
+              <p>Sabtu – Minggu : 16.30 – 03.00 WIB</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <div class="info-content">
+              <h4>Alamat Angkringan</h4>
+              <p>Jl. Kenanga Indah No. 42, Kota Anda</p>
+              <p style="font-size: 0.85rem; color: var(--accent-gold);">Parkir Luas • Lesehan Santai, Angin Malam & Meja Kayu</p>
+            </div>
+          </div>
+
+          <div class="info-item">
+            <div class="info-icon">
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+            <div class="info-content">
+              <h4>Kontak & WhatsApp</h4>
+              <p>WhatsApp: +62 812-3456-7890</p>
+              <p>Email: hello@hanakokopi.com</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-wrapper" style="display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding: 30px;">
+          <img src="/images/logo.jpg" alt="Hanako Kopi Map" style="width: 110px; height: 110px; border-radius: 50%; border: 2px solid var(--accent-gold); margin-bottom: 16px; box-shadow: 0 0 20px var(--accent-glow);">
+          <h3 style="color: #fff; margin-bottom: 8px;">HANAKO KOPI ANGKRINGAN</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 320px; margin-bottom: 20px;">
+            Tempat nongkrong asik, kopi seduh mantap, dan wedangan hangat menanti Anda setiap malam.
+          </p>
+          <a href="https://maps.google.com" target="_blank" class="btn btn-outline" style="border-color: var(--accent-gold); color: var(--accent-gold-light);">
+            <i class="fa-solid fa-map-location-dot"></i> Buka di Google Maps
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="brand-logo-wrap">
+            <img src="/images/logo.jpg" alt="Logo Hanako Kopi" class="brand-logo-img">
+            <div class="brand-text">
+              <h1>HANAKO</h1>
+              <span>KOPI</span>
+            </div>
+          </div>
+          <p>
+            Menyajikan seduhan kopi angkringan dengan kehangatan rasa dan suasana guyub khas malam hari. Good Coffee, Good Mood setiap saat.
+          </p>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Navigasi</h4>
+          <ul class="footer-links">
+            <li><a href="#home">Beranda</a></li>
+            <li><a href="#about">Tentang Kami</a></li>
+            <li><a href="#menu">Katalog Menu</a></li>
+            <li><a href="/riwayat">Riwayat Transaksi</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Kategori Menu</h4>
+          <ul class="footer-links">
+            <li><a href="#menu">Kopi Khas Hanako</a></li>
+            <li><a href="#menu">Kopi Seduh & Tubruk</a></li>
+            <li><a href="#menu">Wedangan & Jahe</a></li>
+            <li><a href="#menu">Makanan & Bakaran</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="footer-title">Ikuti Kami</h4>
+          <p style="font-size: 0.88rem; margin-bottom: 14px;">Dapatkan info promo & menu baru di media sosial kami:</p>
+          <div style="display:flex; gap: 12px;">
+            <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; color: var(--accent-gold); text-decoration:none;"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; color: var(--accent-gold); text-decoration:none;"><i class="fa-brands fa-tiktok"></i></a>
+            <a href="#" style="width: 40px; height: 40px; border-radius: 50%; background: var(--bg-card); border: 1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; color: var(--accent-gold); text-decoration:none;"><i class="fa-brands fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; 2026 HANAKO KOPI. Seluruh hak cipta dilindungi.</p>
+        <p>Good Coffee • Good Mood</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== FULLSCREEN CHECKOUT (LAYAR PENUH) ==================== -->
+  <div id="checkoutModal" class="fullscreen-screen">
+    <header class="fullscreen-topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn btn-outline topbar-back-btn" id="closeCheckoutBtn" title="Kembali ke Menu">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hide-mobile">Kembali ke Menu</span>
+        </button>
+        <div class="topbar-brand">
+          <img src="/images/logo.jpg" alt="Logo" class="topbar-logo">
+          <div>
+            <h2 class="topbar-heading">Checkout Pesanan</h2>
+            <span class="topbar-subheading hide-mobile">Pemesanan Langsung Tanpa Antre</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hide-mobile">
+        <span class="qris-topbar-pill">
+          <i class="fa-solid fa-qrcode"></i> QRIS Otomatis & Realtime
+        </span>
+      </div>
+    </header>
+
+    <div class="fullscreen-container">
+      <form id="checkoutForm">
+        <div class="checkout-fullscreen-grid">
+          <!-- Kolom Kiri: Rincian Menu & Data Pemesan -->
+          <div>
+            <!-- Box Daftar Menu -->
+            <div class="checkout-card">
+              <div class="checkout-card-header">
+                <h3 class="checkout-card-title">
+                  <i class="fa-solid fa-mug-hot"></i> Daftar Menu Dipesan
+                </h3>
+                <button type="button" id="addMoreMenuBtn" class="btn btn-outline btn-add-more">
+                  <i class="fa-solid fa-plus"></i> Tambah Menu
+                </button>
+              </div>
+
+              <div id="cartItemsList" style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+
+            <!-- Box Data & Meja Pemesan -->
+            <div class="checkout-card">
+              <h3 class="checkout-card-title" style="margin-bottom: 18px;">
+                <i class="fa-solid fa-user-pen"></i> Data & Tempat Duduk Pemesan
+              </h3>
+
+              <div class="form-group">
+                <label class="form-label">Nama Pemesan *</label>
+                <input type="text" id="custName" class="form-control" placeholder="Cth: Hanif Pratama" required>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Nomor WhatsApp *</label>
+                  <input type="tel" id="custPhone" class="form-control" placeholder="Cth: 081234567890" required>
+                  <small style="color: var(--text-dim); font-size: 0.75rem;">Untuk cek status dan riwayat transaksi Anda</small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Pilihan Tempat / Pesanan</label>
+                  <select id="custOrderType" class="form-control">
+                    <option value="Dine In (Makan di Tempat / Lesehan)">Dine In (Makan di Tempat / Lesehan)</option>
+                    <option value="Take Away (Bungkus Bawa Pulang)">Take Away (Bungkus Bawa Pulang)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label">Nomor Meja / Lesehan / Catatan Pesanan</label>
+                <input type="text" id="custNotes" class="form-control" placeholder="Cth: Lesehan depan, Meja 03, Kopi jahe manis sedang">
+              </div>
+            </div>
+          </div>
+
+          <!-- Kolom Kanan: Rincian Pembayaran & Tombol Bayar -->
+          <div>
+            <div class="checkout-card checkout-summary-card">
+              <h3 class="checkout-card-title" style="margin-bottom: 16px;">
+                <i class="fa-solid fa-receipt"></i> Rincian Pembayaran
+              </h3>
+
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; font-size: 0.92rem;">
+                <div style="display: flex; justify-content: space-between; color: var(--text-muted);">
+                  <span>Subtotal Menu:</span>
+                  <strong id="checkoutSubtotal" style="color: #fff;">Rp 0</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; color: var(--text-muted);">
+                  <span>Biaya Layanan (QRIS):</span>
+                  <strong style="color: var(--accent-gold);">Rp 6.000</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px dashed var(--border-subtle);">
+                  <span style="font-weight: 700; color: #fff; font-size: 1rem;">Total Tagihan:</span>
+                  <span id="checkoutTotalAmount" style="font-size: 1.55rem; font-weight: 800; color: var(--accent-gold-light); font-family: var(--font-display);">Rp 6.000</span>
+                </div>
+              </div>
+
+              <!-- Box Metode Pembayaran -->
+              <div class="qris-payment-box">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <div class="qris-icon-sq">
+                      <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                      <strong style="color: #fff; font-size: 0.95rem; display: block;">QRIS (Otomatis & Realtime)</strong>
+                      <span style="font-size: 0.75rem; color: var(--accent-gold);">Semua Bank & E-Wallet</span>
+                    </div>
+                  </div>
+                  <i class="fa-solid fa-circle-check" style="color: var(--accent-gold); font-size: 1.2rem;"></i>
+                </div>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
+                  Kode QRIS otomatis terbuka di layar penuh setelah klik tombol bayar.
+                </p>
+              </div>
+
+              <button type="submit" id="submitOrderBtn" class="btn btn-primary btn-checkout-submit">
+                <i class="fa-solid fa-lock"></i> Bayar Sekarang via QRIS
+              </button>
+
+              <div style="text-align: center; margin-top: 14px; font-size: 0.8rem; color: var(--text-dim); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                <i class="fa-solid fa-shield-halved" style="color: var(--accent-gold);"></i> Transaksi Aman & Terkonfirmasi Otomatis
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN QRIS PAYMENT VIEW (LAYAR PENUH) ==================== -->
+  <div id="qrisModal" class="fullscreen-screen">
+    <header class="fullscreen-topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn btn-outline topbar-back-btn" id="closeQrisBtn" title="Kembali">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hide-mobile">Kembali</span>
+        </button>
+        <div class="topbar-brand">
+          <img src="/images/logo.jpg" alt="Logo" class="topbar-logo">
+          <div>
+            <h2 class="topbar-heading">Pembayaran QRIS</h2>
+            <span class="topbar-subheading hide-mobile">Buka M-Banking / E-Wallet Anda & Scan QR</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hide-mobile">
+        <a href="/riwayat" class="btn btn-outline" style="padding: 7px 14px; font-size: 0.8rem;">
+          <i class="fa-solid fa-receipt"></i> Riwayat
+        </a>
+      </div>
+    </header>
+
+    <div class="fullscreen-container" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+      <div class="qris-fullscreen-center" style="background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 36px 28px; box-shadow: var(--shadow-warm);">
+        
+        <!-- QR Code Card Box -->
+        <div style="background: #ffffff; border-radius: 20px; padding: 22px; display: inline-block; box-shadow: 0 12px 35px rgba(0,0,0,0.6); margin-bottom: 20px;">
+          <img id="qrisImage" src="" alt="Scan QRIS" style="width: 260px; height: 260px; display: block; border-radius: 10px;">
+          <div style="margin-top: 10px; font-size: 0.78rem; font-weight: 700; color: #17110c; letter-spacing: 0.05em;">
+            SCAN DENGAN SEMUA APLIKASI QRIS
+          </div>
+        </div>
+
+        <!-- Nominal Total -->
+        <h3 id="qrisAmount" style="font-size: 2.4rem; color: var(--accent-gold-light); font-family: var(--font-display); font-weight: 800; margin-bottom: 6px;">Rp 0</h3>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 14px;">
+          ID Transaksi: <strong id="qrisTxIdDisplay" style="color: #fff; letter-spacing: 0.05em;">-</strong>
+        </p>
+
+        <!-- Countdown Timer -->
+        <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; padding: 9px 20px; border-radius: 30px; font-size: 0.88rem; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px;">
+          <i class="fa-regular fa-clock"></i> Selesaikan pembayaran dalam: <span id="qrisCountdown" style="color: #fff; font-size: 0.95rem;">59:59</span>
+        </div>
+
+        <!-- Live Status Pill -->
+        <div id="qrisStatusPill" style="background: rgba(226, 168, 101, 0.12); border: 1px solid rgba(226, 168, 101, 0.35); color: var(--accent-gold); padding: 14px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; margin-bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+          <div class="spinner" style="width: 20px; height: 20px; border-width: 2.5px; margin: 0;"></div>
+          <span>Sistem sedang menunggu pembayaran Anda...</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <button type="button" id="manualCheckStatusBtn" class="btn btn-primary" style="width: 100%; padding: 14px; font-size: 0.96rem;">
+            <i class="fa-solid fa-arrows-rotate"></i> Saya Sudah Bayar / Cek Status
+          </button>
+        </div>
+
+        <!-- Panduan Pembayaran Ringkas -->
+        <div style="background: rgba(0,0,0,0.3); border-radius: 12px; padding: 16px 20px; margin-top: 24px; text-align: left; font-size: 0.82rem; color: var(--text-muted); line-height: 1.6;">
+          <strong style="color: #fff; display: block; margin-bottom: 6px;"><i class="fa-solid fa-circle-question" style="color: var(--accent-gold);"></i> Cara Bayar:</strong>
+          <ol style="margin-left: 18px; padding-left: 0;">
+            <li>Buka BCA, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay, atau DANA Anda.</li>
+            <li>Pilih menu <strong>Scan / Bayar QRIS</strong>.</li>
+            <li>Arahkan kamera ke kode QR di layar ini.</li>
+            <li>Periksa nominal dan masukkan PIN transaksi Anda.</li>
+            <li>Selesai! Layar akan otomatis menampilkan bukti struk pembayaran Anda.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Riwayat Shortcut Button -->
+  <a href="/riwayat" class="floating-wa floating-receipt" title="Riwayat Pesanan Anda">
+    <i class="fa-solid fa-receipt"></i>
+  </a>
+
+  <!-- App Database Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- App Scripts -->
+  <script src="/js/firebase-config.js?v=20261127_8"></script>
+  <script src="/js/main.js?v=20261127_8"></script>
+</body>
+</html>

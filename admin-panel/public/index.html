@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — HANAKO KOPI</title>
+  
+  <link rel="icon" type="image/jpeg" href="/images/logo.jpg">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- SweetAlert2 -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="/css/style.css?v=20261127_8">
+</head>
+<body class="admin-body">
+
+  <!-- ==================== AUTH VIEW (LOGIN / REGISTER) ==================== -->
+  <div id="authSection" class="auth-wrapper">
+    <div class="auth-box">
+      <img src="/images/logo.jpg" alt="Logo Hanako Kopi" class="auth-logo">
+      <h2 style="font-size: 1.6rem; margin-bottom: 6px;">Admin Hanako Kopi</h2>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 24px;">
+        Silakan masuk dengan email administrator Anda
+      </p>
+
+      <div id="authAlert" class="alert"></div>
+
+      <!-- Login Form -->
+      <form id="loginForm">
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label"><i class="fa-solid fa-envelope"></i> Email Admin</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="admin@hanakokopi.com" required>
+        </div>
+
+        <div class="form-group" style="text-align: left;">
+          <label class="form-label"><i class="fa-solid fa-lock"></i> Kata Sandi</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+        </div>
+
+        <button type="submit" id="loginBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+          <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Panel Admin
+        </button>
+      </form>
+
+      <div style="margin-top: 20px;">
+        <a href="http://localhost:3000" target="_blank" style="color: var(--text-muted); font-size: 0.85rem; text-decoration: none;">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> Buka Website Pelanggan (Port 3000)
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD VIEW ==================== -->
+  <div id="dashboardSection" style="display: none;">
+    <!-- Top Bar -->
+    <header class="admin-nav">
+      <div class="brand-logo-wrap admin-brand-wrap">
+        <img src="/images/logo.jpg" alt="Hanako Kopi" class="brand-logo-img">
+        <div class="brand-text">
+          <h1>HANAKO KOPI</h1>
+          <span>PANEL KELOLA MENU</span>
+        </div>
+      </div>
+
+      <div class="admin-nav-actions">
+        <div class="admin-user-info hide-mobile">
+          <span class="admin-user-label">Login sebagai:</span>
+          <span id="userEmailDisplay" class="admin-user-email">admin@hanakokopi.com</span>
+        </div>
+
+        <button id="openAdminManagerBtn" class="btn btn-outline admin-nav-btn admin-btn-manage" title="Kelola Akun Administrator">
+          <i class="fa-solid fa-user-plus"></i> <span class="nav-btn-text">Admin</span>
+        </button>
+
+        <a href="http://localhost:3000" id="navWebUtamaBtn" target="_blank" class="btn btn-outline admin-nav-btn" title="Buka website">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i> <span class="nav-btn-text">Web</span>
+        </a>
+
+        <button id="logoutBtn" class="btn btn-admin admin-nav-btn admin-btn-logout" title="Keluar dari Panel">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> <span class="nav-btn-text">Keluar</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="admin-container">
+      <!-- Status Alert -->
+      <div id="dashAlert" class="alert"></div>
+
+      <!-- =======================================================
+           PANEL KONTROL REFRESH OTOMATIS (GAYA BAPAS MEDAN NODE)
+           ======================================================= -->
+      <div class="admin-refresh-panel" id="adminRefreshPanel">
+        <div class="refresh-panel-left">
+          <div class="refresh-live-indicator">
+            <span class="refresh-pulse-dot" id="refreshPulseDot"></span>
+            <span class="refresh-status-text" id="refreshStatusText">Mode: <strong>1 Detik (Real-Time)</strong></span>
+          </div>
+          <span class="refresh-counter-badge" id="refreshCounterBadge" title="Hitung mundur refresh berikutnya">1s</span>
+          <span class="refresh-last-time" id="refreshLastTime" title="Waktu pembaruan data terakhir">
+            <i class="fa-regular fa-clock"></i> <span id="refreshLastTimeText">Memuat...</span>
+          </span>
+        </div>
+
+        <div class="refresh-panel-right">
+          <div class="refresh-mode-selector">
+            <label for="adminRefreshModeSelect">
+              <i class="fa-solid fa-sliders" style="color:var(--accent-gold);"></i> Interval:
+            </label>
+            <select id="adminRefreshModeSelect" class="refresh-select" onchange="changeAdminRefreshMode(this.value)">
+              <option value="1s" selected>⚡ Otomatis 1 Detik (Default)</option>
+              <option value="5m">⏱️ Otomatis 5 Menit</option>
+              <option value="manual">⏸️ Manual / Jeda</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn-refresh-manual" onclick="triggerManualRefresh()" id="btnManualRefresh" title="Segarkan data sekarang secara instan tanpa reload browser">
+            <i class="fa-solid fa-arrows-rotate" id="iconManualRefresh"></i>
+            <span class="btn-refresh-text">Refresh Sekarang</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- =======================================================
+           FINANCIAL DASHBOARD: PENDAPATAN REAL & SALDO PENARIKAN
+           ======================================================= -->
+      <div class="admin-finance-grid">
+        <div class="finance-card finance-card-highlight">
+          <div class="finance-card-info">
+            <span style="color: var(--accent-gold-light); font-weight: 600;">
+              <i class="fa-solid fa-money-bill-wave"></i> Total Pendapatan Real
+            </span>
+            <h4 id="statRealRevenue">Rp 0</h4>
+            <span>Uang masuk dari pesanan LUNAS (QRIS)</span>
+          </div>
+          <div class="finance-icon-wrap" style="background: rgba(226, 168, 101, 0.15); color: var(--accent-gold);">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <div class="finance-card" style="border-color: rgba(16, 185, 129, 0.4);">
+          <div class="finance-card-info">
+            <span style="color: #34d399; font-weight: 600;">
+              <i class="fa-solid fa-circle-check"></i> Saldo Bersih Siap Ditarik
+            </span>
+            <h4 id="statAvailableBalance" style="color: #34d399;">Rp 0</h4>
+            <div>
+              <button type="button" class="btn-withdraw-action" id="triggerWithdrawModalBtn" onclick="if(window.openWithdrawModal) window.openWithdrawModal();">
+                <i class="fa-solid fa-money-bill-transfer"></i> Tarik Saldo (10 Bank)
+              </button>
+            </div>
+          </div>
+          <div class="finance-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">
+            <i class="fa-solid fa-building-columns"></i>
+          </div>
+        </div>
+
+        <div class="finance-card">
+          <div class="finance-card-info">
+            <span style="color: #38bdf8; font-weight: 600;">
+              <i class="fa-solid fa-clock-rotate-left"></i> Total Penarikan
+            </span>
+            <h4 id="statTotalWithdrawn" style="color: #38bdf8;">Rp 0</h4>
+            <span>Estimasi pencairan maks 7 hari</span>
+          </div>
+          <div class="finance-icon-wrap" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="admin-stats-grid">
+        <div class="admin-stat-card">
+          <div class="admin-stat-icon">
+            <i class="fa-solid fa-mug-hot"></i>
+          </div>
+          <div class="admin-stat-info">
+            <h4 id="statTotalMenu">0</h4>
+            <span>Total Menu</span>
+          </div>
+        </div>
+
+        <div class="admin-stat-card">
+          <div class="admin-stat-icon" style="color: #34d399; background: rgba(52, 211, 153, 0.15);">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="admin-stat-info">
+            <h4 id="statActiveMenu">0</h4>
+            <span>Menu Tersedia</span>
+          </div>
+        </div>
+
+        <div class="admin-stat-card">
+          <div class="admin-stat-icon" style="color: #f87171; background: rgba(248, 113, 113, 0.15);">
+            <i class="fa-solid fa-box-archive"></i>
+          </div>
+          <div class="admin-stat-info">
+            <h4 id="statOutOfStock">0</h4>
+            <span>Stok Habis</span>
+          </div>
+        </div>
+
+        <div class="admin-stat-card">
+          <div class="admin-stat-icon" style="color: #f59e0b; background: rgba(245, 158, 11, 0.15);">
+            <i class="fa-solid fa-receipt"></i>
+          </div>
+          <div class="admin-stat-info">
+            <h4 id="statTotalOrders">0</h4>
+            <span>Pesanan Masuk</span>
+          </div>
+        </div>
+
+        <div class="admin-stat-card stat-card-highlight">
+          <div class="admin-stat-icon" style="color: #10b981; background: rgba(16, 185, 129, 0.15);">
+            <i class="fa-solid fa-qrcode"></i>
+          </div>
+          <div class="admin-stat-info">
+            <h4 id="statPaidOrders">0</h4>
+            <span>Lunas (QRIS)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Menu Table Card -->
+      <div class="admin-card">
+        <div class="admin-header-bar">
+          <div class="admin-header-title-box">
+            <h3 class="admin-header-title">Daftar Menu & Minuman</h3>
+            <p class="admin-header-subtitle">
+              Data tersinkronisasi otomatis dengan Cloud Database & Foto Cloudinary
+            </p>
+          </div>
+
+          <div class="admin-header-controls">
+            <div class="admin-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="adminSearchInput" class="form-control" placeholder="Cari menu...">
+            </div>
+
+            <button id="openAddModalBtn" class="btn btn-primary btn-add-menu-main">
+              <i class="fa-solid fa-plus"></i> <span>Tambah Menu</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-hint show-mobile">
+          <i class="fa-solid fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat seluruh kolom
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">Foto</th>
+                <th>Nama Menu</th>
+                <th>Kategori</th>
+                <th>Harga</th>
+                <th>Badge</th>
+                <th>Status</th>
+                <th style="text-align: right; width: 140px;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                  <div class="spinner" style="width: 30px; height: 30px; border-width: 2px;"></div>
+                  Memuat data menu...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Orders & Transactions Table Card (QRIS) -->
+      <div class="admin-card" style="margin-top: 28px;">
+        <div class="admin-header-bar">
+          <div class="admin-header-title-box">
+            <h3 class="admin-header-title"><i class="fa-solid fa-qrcode" style="color: var(--accent-gold);"></i> Riwayat Pesanan & Transaksi QRIS</h3>
+            <p class="admin-header-subtitle">
+              Data pesanan masuk dari website via pembayaran QRIS (Realtime Otomatis)
+            </p>
+          </div>
+
+          <div class="admin-header-controls">
+            <div class="admin-search-wrap" style="width: 100%; max-width: 260px;">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="adminOrderSearch" class="form-control" placeholder="Cari nama / WhatsApp...">
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll-hint show-mobile">
+          <i class="fa-solid fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat seluruh kolom
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID Transaksi</th>
+                <th>Waktu</th>
+                <th>Pemesan</th>
+                <th>Pesanan</th>
+                <th>Total</th>
+                <th>Status Pembayaran</th>
+                <th style="text-align: right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                  Memuat data transaksi pesanan...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Card Riwayat Penarikan Saldo (10 Bank) -->
+      <div class="admin-card" style="margin-top: 28px;">
+        <div class="admin-header-bar">
+          <div class="admin-header-title-box">
+            <h3 class="admin-header-title">
+              <i class="fa-solid fa-building-columns" style="color: var(--accent-gold);"></i> Riwayat Penarikan Saldo (10 Bank)
+            </h3>
+            <p class="admin-header-subtitle">
+              Catatan transfer pencairan dana ke rekening bank Anda (Estimasi Maksimal 7 Hari Kerja)
+            </p>
+          </div>
+
+          <div class="admin-header-controls">
+            <button type="button" class="btn btn-primary btn-open-withdraw" id="openWithdrawModalBtn" onclick="if(window.openWithdrawModal) window.openWithdrawModal();">
+              <i class="fa-solid fa-money-bill-transfer"></i> Tarik Saldo (10 Bank)
+            </button>
+          </div>
+        </div>
+
+        <div class="table-scroll-hint show-mobile">
+          <i class="fa-solid fa-arrows-left-right"></i> Geser tabel ke samping untuk melihat seluruh kolom
+        </div>
+
+        <div class="table-responsive">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>ID Penarikan</th>
+                <th>Waktu Pengajuan</th>
+                <th>Bank Tujuan</th>
+                <th>No. Rekening</th>
+                <th>Nama Pemilik</th>
+                <th>Nominal</th>
+                <th>Estimasi</th>
+                <th>Status</th>
+                <th style="text-align: right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="withdrawalsTableBody">
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 26px; color: var(--text-muted);">
+                  Belum ada riwayat penarikan dana.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL ADD / EDIT MENU ==================== -->
+  <div id="menuModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size: 1.25rem; color: #fff;">Tambah Menu Baru</h3>
+        <button type="button" class="close-modal-btn" id="closeModalBtn">&times;</button>
+      </div>
+
+      <div id="modalAlert" class="alert"></div>
+
+      <form id="menuForm">
+        <input type="hidden" id="menuDocId">
+        <input type="hidden" id="existingImageUrl">
+        <input type="hidden" id="existingImagePublicId">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Nama Menu *</label>
+            <input type="text" id="menuName" class="form-control" placeholder="Cth: Kopi Susu Jahe Gula Aren" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Kategori *</label>
+            <select id="menuCategory" class="form-control" required>
+              <option value="Signature">Kopi Khas Hanako</option>
+              <option value="Espresso">Kopi Seduh & Tubruk</option>
+              <option value="Manual Brew">Wedangan & Jahe</option>
+              <option value="Non-Coffee">Susu & Teh Segar</option>
+              <option value="Food & Pastry">Makanan & Bakaran</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Harga (Rupiah) *</label>
+            <input type="number" id="menuPrice" class="form-control" placeholder="25000" min="0" step="500" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Badge Label (Opsional)</label>
+            <select id="menuBadge" class="form-control">
+              <option value="">(Tanpa Badge)</option>
+              <option value="Best Seller">Best Seller</option>
+              <option value="Favorit">Favorit</option>
+              <option value="Barista Pick">Barista Pick</option>
+              <option value="Menu Baru">Menu Baru</option>
+              <option value="Fresh Bake">Fresh Bake</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Deskripsi Menu</label>
+          <textarea id="menuDesc" class="form-control" rows="3" placeholder="Jelaskan aroma, cita rasa, dan bahan baku unik menu ini..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Status Ketersediaan</label>
+          <select id="menuAvailable" class="form-control">
+            <option value="true">Tersedia (Ready to Order)</option>
+            <option value="false">Habis (Stok Kosong)</option>
+          </select>
+        </div>
+
+        <!-- Cloudinary Image Upload -->
+        <div class="form-group">
+          <label class="form-label"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Foto ke Cloudinary</label>
+          
+          <div class="dropzone" id="dropzone">
+            <i class="fa-solid fa-image"></i>
+            <p style="font-size: 0.9rem; color: #fff; font-weight: 500;">Tarik file gambar ke sini atau <span style="color: var(--accent-gold); text-decoration: underline;">Pilih File</span></p>
+            <p style="font-size: 0.78rem; color: var(--text-dim); margin-top: 4px;">Mendukung format JPG, PNG, WEBP (Maksimal 10MB)</p>
+            <input type="file" id="fileInput" accept="image/*" style="display: none;">
+          </div>
+
+          <!-- Preview & Progress -->
+          <div id="imagePreviewBox" class="image-preview-wrap">
+            <img id="imagePreview" src="" alt="Preview">
+            <button type="button" id="removeImgBtn" class="remove-img-btn" title="Hapus Gambar">&times;</button>
+          </div>
+
+          <div id="uploadProgress" style="display: none; margin-top: 10px; font-size: 0.85rem; color: var(--accent-gold);">
+            <div class="spinner" style="width: 20px; height: 20px; border-width: 2px; display: inline-block; vertical-align: middle; margin-right: 8px;"></div>
+            <span>Mengunggah foto ke Cloudinary...</span>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+          <button type="button" class="btn btn-outline" id="cancelModalBtn" style="padding: 10px 20px;">Batal</button>
+          <button type="submit" id="saveMenuBtn" class="btn btn-primary" style="padding: 10px 26px;">
+            <i class="fa-solid fa-floppy-disk"></i> Simpan Menu
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KELOLA & TAMBAH ADMINISTRATOR ==================== -->
+  <div id="adminManagerModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 style="font-size: 1.25rem; color: #fff; display: flex; align-items: center; gap: 10px;">
+          <i class="fa-solid fa-users-gear" style="color: var(--accent-gold);"></i> Kelola Akun Administrator
+        </h3>
+        <button type="button" class="close-modal-btn" id="closeAdminManagerBtn">&times;</button>
+      </div>
+
+      <div class="admin-modal-body">
+        <!-- Form Tambah Admin Baru -->
+        <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 20px; margin-bottom: 24px;">
+          <h4 style="font-size: 1rem; color: var(--accent-gold-light); margin-bottom: 14px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-user-plus"></i> Tambah Administrator Baru
+          </h4>
+          <form id="newAdminForm">
+            <div class="form-group">
+              <label class="form-label">Email Administrator Baru *</label>
+              <input type="email" id="newAdminEmail" class="form-control" placeholder="admin2@hanakokopi.com" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Kata Sandi Baru *</label>
+                <input type="password" id="newAdminPassword" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Ulangi Kata Sandi *</label>
+                <input type="password" id="newAdminConfirmPassword" class="form-control" placeholder="Ulangi kata sandi" minlength="6" required>
+              </div>
+            </div>
+
+            <button type="submit" id="saveNewAdminBtn" class="btn btn-primary" style="width: 100%; padding: 11px; font-weight: 600; margin-top: 6px;">
+              <i class="fa-solid fa-user-check"></i> Daftarkan Administrator Baru
+            </button>
+          </form>
+        </div>
+
+        <!-- Daftar Admin Terdaftar -->
+        <div>
+          <h4 style="font-size: 1rem; color: #fff; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;">
+            <span><i class="fa-solid fa-shield-halved" style="color: var(--accent-gold);"></i> Daftar Administrator Aktif</span>
+            <span id="adminCountBadge" style="font-size: 0.78rem; background: rgba(226,168,101,0.15); color: var(--accent-gold); padding: 3px 10px; border-radius: 12px;">0 Akun</span>
+          </h4>
+
+          <div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border-subtle); border-radius: 8px;">
+            <table class="admin-table" style="margin: 0; font-size: 0.85rem;">
+              <thead>
+                <tr>
+                  <th>Email Administrator</th>
+                  <th>Peran</th>
+                  <th style="text-align: right;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="adminListTableBody">
+                <tr>
+                  <td colspan="3" style="text-align: center; padding: 20px; color: var(--text-muted);">
+                    Memuat data administrator...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PENARIKAN SALDO (10 BANK) ==================== -->
+  <div id="withdrawModal" class="modal-overlay">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="modal-header">
+        <h3 style="font-size: 1.25rem; color: #fff; display: flex; align-items: center; gap: 10px;">
+          <i class="fa-solid fa-money-bill-transfer" style="color: var(--accent-gold);"></i> Penarikan Saldo Pendapatan
+        </h3>
+        <button type="button" class="close-modal-btn" id="closeWithdrawModalBtn" onclick="if(window.closeWithdrawModal) window.closeWithdrawModal();">&times;</button>
+      </div>
+
+      <div class="admin-modal-body">
+        <!-- Info Saldo Tersedia -->
+        <div style="background: rgba(226, 168, 101, 0.1); border: 1px solid rgba(226, 168, 101, 0.3); border-radius: 12px; padding: 14px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <span style="font-size: 0.8rem; color: var(--text-muted); display: block;">Saldo Bersih Tersedia:</span>
+            <strong id="modalAvailableBalance" style="font-size: 1.4rem; color: var(--accent-gold-light); font-family: var(--font-display);">Rp 0</strong>
+          </div>
+          <i class="fa-solid fa-wallet" style="font-size: 1.8rem; color: var(--accent-gold);"></i>
+        </div>
+
+        <!-- Banner Info Maksimal 7 Hari -->
+        <div style="background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.35); border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; display: flex; align-items: center; gap: 10px; font-size: 0.82rem; color: #7dd3fc; line-height: 1.4;">
+          <i class="fa-solid fa-clock-rotate-left" style="font-size: 1.2rem; flex-shrink: 0; color: #38bdf8;"></i>
+          <span><strong>Estimasi Pencairan:</strong> Dana akan diproses dan ditransfer ke rekening bank Anda dalam maksimal <strong>7 hari kerja</strong>.</span>
+        </div>
+
+        <form id="withdrawForm">
+          <div class="form-group">
+            <label class="form-label">Pilih Bank Tujuan (10 Bank Nasional) *</label>
+            <select id="withdrawBank" class="form-control" required>
+              <option value="" disabled selected>-- Pilih Bank Pencairan --</option>
+              <option value="BCA - Bank Central Asia">BCA (Bank Central Asia)</option>
+              <option value="Bank Mandiri">Bank Mandiri</option>
+              <option value="BRI - Bank Rakyat Indonesia">BRI (Bank Rakyat Indonesia)</option>
+              <option value="BNI - Bank Negara Indonesia">BNI (Bank Negara Indonesia)</option>
+              <option value="BSI - Bank Syariah Indonesia">BSI (Bank Syariah Indonesia)</option>
+              <option value="CIMB Niaga">CIMB Niaga</option>
+              <option value="Bank Permata">Bank Permata</option>
+              <option value="Bank Danamon">Bank Danamon</option>
+              <option value="Bank Jago">Bank Jago</option>
+              <option value="SeaBank">SeaBank</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nomor Rekening Bank *</label>
+            <input type="number" id="withdrawAccountNo" class="form-control" placeholder="Cth: 1234567890" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nama Pemilik Rekening *</label>
+            <input type="text" id="withdrawAccountName" class="form-control" placeholder="Cth: Hanif Pratama (Sesuai Buku Tabungan)" required>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Nominal Penarikan (Rp) *</label>
+            <input type="number" id="withdrawAmount" class="form-control" placeholder="Minimal Rp 10.000" min="10000" step="1000" required>
+            <small style="color: var(--text-dim); font-size: 0.74rem;">Minimal penarikan Rp 10.000</small>
+          </div>
+
+          <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
+            <button type="button" class="btn btn-outline" id="cancelWithdrawBtn" onclick="if(window.closeWithdrawModal) window.closeWithdrawModal();" style="padding: 9px 18px;">Batal</button>
+            <button type="submit" id="submitWithdrawBtn" class="btn btn-primary" style="padding: 9px 22px;">
+              <i class="fa-solid fa-paper-plane"></i> Ajukan Penarikan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Database Scripts -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- App Scripts -->
+  <script src="/js/firebase-config.js"></script>
+  <script src="/js/admin.js?v=20261127_8"></script>
+</body>
+</html>
