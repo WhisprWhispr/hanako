@@ -466,12 +466,14 @@ document.addEventListener('DOMContentLoaded', () => {
       `;
     }
 
-    // Reset tombol Cek Status jika sebelumnya expired
+    // Reset status & tombol jika sebelumnya expired
     if (manualCheckStatusBtn) {
+      manualCheckStatusBtn.style.display = 'flex';
       manualCheckStatusBtn.disabled = false;
       manualCheckStatusBtn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> <span>Saya Sudah Bayar / Cek Status</span>`;
-      manualCheckStatusBtn.onclick = null;
     }
+    const qrisExpiredActions = document.getElementById('qrisExpiredActions');
+    if (qrisExpiredActions) qrisExpiredActions.style.display = 'none';
 
     qrisModal.classList.add('active');
     document.body.style.overflow = 'hidden';
@@ -501,20 +503,15 @@ document.addEventListener('DOMContentLoaded', () => {
       qrisStatusPill.innerHTML = `
         <div style="color: #f87171; display: flex; align-items: center; justify-content: center; gap: 8px;">
           <i class="fa-solid fa-ban"></i>
-          <span>Transaksi kedaluwarsa. Kode QRIS tidak lagi berlaku.</span>
+          <span>Kode QRIS telah kedaluwarsa. Silakan klik tombol di bawah untuk membuat QRIS baru.</span>
         </div>
       `;
     }
 
-    // 4. Ubah tombol menjadi tombol pesan baru
-    if (manualCheckStatusBtn) {
-      manualCheckStatusBtn.innerHTML = `<i class="fa-solid fa-rotate-right"></i> <span>Buat Pesanan Baru</span>`;
-      manualCheckStatusBtn.onclick = () => {
-        qrisModal.classList.remove('active');
-        document.body.style.overflow = '';
-        window.location.hash = '#menu';
-      };
-    }
+    // 4. Sembunyikan tombol cek status & tampilkan aksi pesan baru / QRIS baru
+    if (manualCheckStatusBtn) manualCheckStatusBtn.style.display = 'none';
+    const qrisExpiredActions = document.getElementById('qrisExpiredActions');
+    if (qrisExpiredActions) qrisExpiredActions.style.display = 'flex';
 
     // 5. Update status di Firestore menjadi EXPIRED
     if (db) {
@@ -525,6 +522,121 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateLocalOrderStatus(txId, 'EXPIRED');
   };
+
+  // Tombol Buat QRIS Baru Sekarang (Saat Kedaluwarsa)
+  const btnRenewQris = document.getElementById('btnRenewQris');
+  if (btnRenewQris) {
+    btnRenewQris.addEventListener('click', async () => {
+      if (!activeOrderMeta || !activeOrderMeta.total) {
+        qrisModal.classList.remove('active');
+        document.body.style.overflow = '';
+        window.location.hash = '#menu';
+        return;
+      }
+
+      btnRenewQris.disabled = true;
+      btnRenewQris.innerHTML = `<div class="spinner" style="width: 18px; height: 18px; border-width: 2px; display: inline-block;"></div> <span>Membuat QRIS Baru...</span>`;
+
+      try {
+        const newTxId = generateHnkTransactionId();
+        const total = activeOrderMeta.total;
+        const name = activeOrderMeta.name || 'Pelanggan Hanako';
+        const phone = activeOrderMeta.phone || '-';
+        const orderType = activeOrderMeta.orderType || 'Dine In';
+        const notes = activeOrderMeta.notes || '';
+        const items = activeOrderMeta.items || [];
+        const subtotal = activeOrderMeta.subtotal || (total - SERVICE_FEE);
+
+        // 1. Simpan pesanan baru ke Firestore
+        if (db) {
+          await db.collection('orders').doc(newTxId).set({
+            transactionId: newTxId,
+            customerName: name,
+            customerPhone: phone,
+            orderType: orderType,
+            notes: notes,
+            items: items,
+            subtotal: subtotal,
+            serviceFee: SERVICE_FEE,
+            totalAmount: total,
+            paymentMethod: 'QRIS',
+            status: 'PENDING',
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+
+        // 2. Simpan referensi baru ke LocalStorage
+        saveLocalOrder({
+          transactionId: newTxId,
+          customerName: name,
+          customerPhone: phone,
+          orderType: orderType,
+          subtotal: subtotal,
+          serviceFee: SERVICE_FEE,
+          totalAmount: total,
+          items: items,
+          status: 'PENDING',
+          createdAt: new Date().toISOString()
+        });
+
+        // 3. Request QRIS baru ke Borderpay API via Backend
+        const qrisRes = await fetch('/api/payment/qris', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: total,
+            reference_id: newTxId,
+            customer_name: name
+          })
+        });
+
+        const qrisData = await qrisRes.json();
+        if (!qrisData.success) {
+          throw new Error(qrisData.error || qrisData.details?.message || 'Gagal membuat kode QRIS baru');
+        }
+
+        activeOrderMeta.txId = newTxId;
+
+        // 4. Langsung tampilkan QRIS baru dengan countdown 1 jam baru
+        showQrisModal(qrisData.data, newTxId, name, phone, orderType, total);
+
+        Swal.fire({
+          toast: true,
+          position: 'top-end',
+          icon: 'success',
+          title: `Kode QRIS baru siap: ${newTxId}`,
+          showConfirmButton: false,
+          timer: 3000,
+          background: '#201712',
+          color: '#fbf6f0'
+        });
+
+      } catch (err) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Gagal Membuat QRIS Baru',
+          text: err.message,
+          background: '#201712',
+          color: '#fbf6f0'
+        });
+      } finally {
+        btnRenewQris.disabled = false;
+        btnRenewQris.innerHTML = `<i class="fa-solid fa-qrcode"></i> <span>Buat QRIS Baru Sekarang</span>`;
+      }
+    });
+  }
+
+  // Tombol Pilih Menu Lain (Saat Kedaluwarsa)
+  const btnNewOrderMenu = document.getElementById('btnNewOrderMenu');
+  if (btnNewOrderMenu) {
+    btnNewOrderMenu.addEventListener('click', () => {
+      stopPolling();
+      qrisModal.classList.remove('active');
+      document.body.style.overflow = '';
+      window.location.hash = '#menu';
+    });
+  }
 
   const startPollingStatus = (txId) => {
     stopPolling();
@@ -883,4 +995,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (selectWebRefreshEl) selectWebRefreshEl.value = currentWebMode;
   updateWebLastTimeLabel();
   startWebTimers();
+
+  // Handle Pesan Ulang dari Riwayat Transaksi (jika ada)
+  try {
+    const reorderItemsStr = localStorage.getItem('hanako_reorder_items');
+    if (reorderItemsStr) {
+      const items = JSON.parse(reorderItemsStr);
+      if (Array.isArray(items) && items.length > 0) {
+        cart = items;
+        updateCartBadge();
+        localStorage.removeItem('hanako_reorder_items');
+        setTimeout(() => {
+          openCheckoutView();
+        }, 400);
+      }
+    }
+  } catch (e) {
+    console.warn('Reorder items parse err:', e);
+  }
 });

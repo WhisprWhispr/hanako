@@ -161,10 +161,16 @@ document.addEventListener('DOMContentLoaded', () => {
               <span style="font-size: 1.25rem; font-weight: 800; color: var(--accent-gold); font-family: var(--font-display);">${formatRupiah(order.totalAmount)}</span>
             </div>
 
-            <div style="display: flex; gap: 8px;">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               ${(!isPaid && !isExpired) ? `
                 <button type="button" class="btn btn-outline btn-check-status" data-txid="${txId}" style="padding: 7px 14px; font-size: 0.82rem; border-color: var(--accent-gold); color: var(--accent-gold-light);">
                   <i class="fa-solid fa-arrows-rotate"></i> Cek Status
+                </button>
+              ` : ''}
+
+              ${isExpired ? `
+                <button type="button" class="btn btn-primary btn-reorder" data-txid="${txId}" style="padding: 7px 14px; font-size: 0.82rem; background: linear-gradient(135deg, #e2a865, #b87b32); color: #120c09; font-weight: 700; border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                  <i class="fa-solid fa-rotate-right"></i> Pesan Ulang (QRIS Baru)
                 </button>
               ` : ''}
 
@@ -224,6 +230,22 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
+    // Reorder Button (Pesan Ulang QRIS Baru dari Riwayat)
+    document.querySelectorAll('.btn-reorder').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const txId = btn.getAttribute('data-txid');
+        const order = currentOrders.find(o => (o.transactionId || o.id) === txId);
+        if (!order || !order.items || order.items.length === 0) return;
+
+        try {
+          localStorage.setItem('hanako_reorder_items', JSON.stringify(order.items));
+          window.location.href = '/#checkout';
+        } catch (e) {
+          window.location.href = '/';
+        }
+      });
+    });
+
     // Cek Status Button
     document.querySelectorAll('.btn-check-status').forEach(btn => {
       btn.addEventListener('click', async () => {
@@ -271,12 +293,31 @@ document.addEventListener('DOMContentLoaded', () => {
   // Open Receipt Modal
   const openReceiptModal = (order) => {
     const isPaid = order.status === 'PAID' || order.status === 'confirmed';
+    const orderDateMs = order.createdAt ? (order.createdAt.toDate ? order.createdAt.toDate().getTime() : new Date(order.createdAt).getTime()) : 0;
+    const isExpired = order.status === 'EXPIRED' || (!isPaid && orderDateMs > 0 && (Date.now() - orderDateMs) > 3600000);
+
     const itemsHtml = (order.items || []).map(i => `
       <div style="display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px;">
         <span style="color: #fff;">${i.name} &times; ${i.qty}</span>
         <span style="color: var(--accent-gold);">${formatRupiah(i.price * i.qty)}</span>
       </div>
     `).join('');
+
+    let statusHtml = '';
+    if (isPaid) {
+      statusHtml = `<div style="text-align: center; padding: 10px; border-radius: 8px; background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 700; font-size: 0.85rem; border: 1px solid rgba(16, 185, 129, 0.3);"><i class="fa-solid fa-circle-check"></i> PEMBAYARAN LUNAS (TERVERIFIKASI)</div>`;
+    } else if (isExpired) {
+      statusHtml = `
+        <div style="text-align: center; padding: 10px; border-radius: 8px; background: rgba(239, 68, 68, 0.15); color: #f87171; font-weight: 700; font-size: 0.85rem; border: 1px solid rgba(239, 68, 68, 0.3); margin-bottom: 10px;">
+          <i class="fa-solid fa-clock-rotate-left"></i> TRANSAKSI KEDALUWARSA (LEWAT 1 JAM)
+        </div>
+        <button type="button" id="btnReceiptReorder" class="btn btn-primary" style="width: 100%; padding: 11px; font-size: 0.9rem; background: linear-gradient(135deg, #e2a865, #b87b32); color: #120c09; font-weight: 800; border: none; border-radius: 8px; cursor: pointer;">
+          <i class="fa-solid fa-rotate-right"></i> Pesan Ulang Menu Ini (QRIS Baru)
+        </button>
+      `;
+    } else {
+      statusHtml = `<div style="text-align: center; padding: 10px; border-radius: 8px; background: rgba(245, 158, 11, 0.15); color: #fbbf24; font-weight: 700; font-size: 0.85rem; border: 1px solid rgba(245, 158, 11, 0.3);"><i class="fa-solid fa-clock"></i> MENUNGGU PEMBAYARAN</div>`;
+    }
 
     receiptBody.innerHTML = `
       <div style="text-align: center; margin-bottom: 16px;">
@@ -323,12 +364,23 @@ document.addEventListener('DOMContentLoaded', () => {
         <span style="color: var(--accent-gold-light); font-size: 1.25rem;">${formatRupiah(order.totalAmount)}</span>
       </div>
 
-      <div style="text-align: center; padding: 10px; border-radius: 8px; background: ${isPaid ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; color: ${isPaid ? '#34d399' : '#fbbf24'}; font-weight: 700; font-size: 0.85rem; border: 1px solid ${isPaid ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'};">
-        ${isPaid ? '<i class="fa-solid fa-circle-check"></i> PEMBAYARAN LUNAS (TERVERIFIKASI)' : '<i class="fa-solid fa-clock"></i> MENUNGGU PEMBAYARAN'}
-      </div>
+      ${statusHtml}
     `;
 
     receiptModal.classList.add('active');
+
+    const btnReceiptReorder = document.getElementById('btnReceiptReorder');
+    if (btnReceiptReorder) {
+      btnReceiptReorder.addEventListener('click', () => {
+        if (!order || !order.items || order.items.length === 0) return;
+        try {
+          localStorage.setItem('hanako_reorder_items', JSON.stringify(order.items));
+          window.location.href = '/#checkout';
+        } catch (e) {
+          window.location.href = '/';
+        }
+      });
+    }
     const btnReceiptCopy = document.getElementById('btnReceiptCopyTx');
     if (btnReceiptCopy) {
       btnReceiptCopy.addEventListener('click', async () => {

@@ -586,9 +586,20 @@
 
         <!-- Action Buttons -->
         <div class="qris-action-wrap">
+          <!-- Tombol Cek Status (Saat QRIS masih aktif) -->
           <button type="button" id="manualCheckStatusBtn" class="btn btn-primary btn-qris-check">
             <i class="fa-solid fa-arrows-rotate"></i> <span>Saya Sudah Bayar / Cek Status</span>
           </button>
+
+          <!-- Tombol Aksi saat QRIS Kedaluwarsa (1 Jam) -->
+          <div id="qrisExpiredActions" style="display: none; flex-direction: column; gap: 10px; width: 100%;">
+            <button type="button" id="btnRenewQris" class="btn btn-primary btn-qris-check" style="background: linear-gradient(135deg, #e2a865, #b87b32); color: #120c09; font-weight: 800;">
+              <i class="fa-solid fa-qrcode"></i> <span>Buat QRIS Baru Sekarang</span>
+            </button>
+            <button type="button" id="btnNewOrderMenu" class="btn btn-outline" style="width: 100%; padding: 12px; font-size: 0.9rem;">
+              <i class="fa-solid fa-mug-hot"></i> <span>Pilih Menu Lain</span>
+            </button>
+          </div>
         </div>
 
         <!-- Panduan Cara Bayar Ringkas -->
@@ -674,7 +685,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <!-- App Scripts -->
-  <script src="/js/firebase-config.js?v=20261127_15"></script>
-  <script src="/js/main.js?v=20261127_15"></script>
+  <script src="/js/firebase-config.js?v=20261127_17"></script>
+  <script src="/js/main.js?v=20261127_17"></script>
 </body>
 </html>
