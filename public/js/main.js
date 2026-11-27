@@ -402,6 +402,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const paymentInfo = qrisData.data;
+      const qrCodeUrl = paymentInfo.qrCodeUrl || '';
+
+      // Simpan qrCodeUrl ke LocalStorage dan Firestore agar bisa dilanjutkan pembayarannya
+      updateLocalOrderData(txId, { qrCodeUrl, amount: total });
+      if (db) {
+        db.collection('orders').doc(txId).update({
+          qrCodeUrl: qrCodeUrl
+        }).catch(e => console.warn('Update order qrCodeUrl:', e));
+      }
 
       // Tutup checkout modal & Buka QRIS modal
       checkoutModal.classList.remove('active');
@@ -597,6 +606,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         activeOrderMeta.txId = newTxId;
+        const newQrCodeUrl = qrisData.data?.qrCodeUrl || '';
+        updateLocalOrderData(newTxId, { qrCodeUrl: newQrCodeUrl, amount: total });
+        if (db) {
+          db.collection('orders').doc(newTxId).update({ qrCodeUrl: newQrCodeUrl }).catch(e => console.warn('Update new qrCodeUrl:', e));
+        }
 
         // 4. Langsung tampilkan QRIS baru dengan countdown 1 jam baru
         showQrisModal(qrisData.data, newTxId, name, phone, orderType, total);
@@ -828,13 +842,26 @@ document.addEventListener('DOMContentLoaded', () => {
   const updateLocalOrderStatus = (txId, status) => {
     try {
       const orders = JSON.parse(localStorage.getItem('hanako_orders') || '[]');
-      const target = orders.find(o => o.transactionId === txId);
+      const target = orders.find(o => (o.transactionId || o.id) === txId);
       if (target) {
         target.status = status;
         localStorage.setItem('hanako_orders', JSON.stringify(orders));
       }
     } catch (e) {
       console.warn('Local storage update error:', e);
+    }
+  };
+
+  const updateLocalOrderData = (txId, fields) => {
+    try {
+      const orders = JSON.parse(localStorage.getItem('hanako_orders') || '[]');
+      const target = orders.find(o => (o.transactionId || o.id) === txId);
+      if (target) {
+        Object.assign(target, fields);
+        localStorage.setItem('hanako_orders', JSON.stringify(orders));
+      }
+    } catch (e) {
+      console.warn('Local storage update fields error:', e);
     }
   };
 

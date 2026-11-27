@@ -180,6 +180,7 @@ router.get('/payment/status/:transactionId', async (req, res) => {
         isPaid: isPaid,
         amount: data.amount,
         paid_at: data.paid_at,
+        qrCodeUrl: data.qr_code_url || data.qr_url || data.qr_code || (data.qr_string ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(data.qr_string)}` : null),
         raw: data
       }
     });

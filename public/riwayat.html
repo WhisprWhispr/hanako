@@ -76,6 +76,156 @@
     </div>
   </main>
 
+  <!-- ==================== FULLSCREEN QRIS PAYMENT VIEW (LANJUTKAN PEMBAYARAN) ==================== -->
+  <div id="qrisModal" class="fullscreen-screen">
+    <header class="fullscreen-topbar">
+      <div class="topbar-left">
+        <button type="button" class="btn btn-outline topbar-back-btn" id="closeQrisBtn" title="Kembali ke Riwayat">
+          <i class="fa-solid fa-arrow-left"></i> <span class="hide-mobile">Kembali ke Riwayat</span>
+        </button>
+        <div class="topbar-brand">
+          <img src="/images/logo.jpg" alt="Logo" class="topbar-logo">
+          <div>
+            <h2 class="topbar-heading">Lanjutkan Pembayaran QRIS</h2>
+            <span class="topbar-subheading hide-mobile">Buka M-Banking / E-Wallet Anda & Scan QR</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="fullscreen-container qris-screen-wrapper">
+      <!-- 1. TAMPILAN PEMBAYARAN AKTIF -->
+      <div id="qrisActiveView" class="qris-fullscreen-center">
+        <!-- QR Code Card Box -->
+        <div class="qris-qr-container">
+          <div class="qris-qr-box">
+            <img id="qrisImage" src="" alt="Scan QRIS" class="qris-code-img">
+            <div class="qris-qr-caption">
+              SCAN DENGAN SEMUA APLIKASI QRIS
+            </div>
+            <!-- Overlay jika kedaluwarsa 1 jam -->
+            <div id="qrisExpiredOverlay" class="qris-expired-overlay" style="display: none;">
+              <i class="fa-solid fa-clock-rotate-left" style="font-size: 2.2rem; color: #f87171; margin-bottom: 8px;"></i>
+              <strong style="color: #fff; font-size: 1.05rem;">QRIS KEDALUWARSA</strong>
+              <p style="font-size: 0.8rem; color: #fca5a5; margin-top: 4px;">Batas waktu 1 jam telah berakhir.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nominal Total Tagihan -->
+        <div class="qris-amount-wrap">
+          <span class="qris-amount-label">TOTAL TAGIHAN</span>
+          <h3 id="qrisAmount" class="qris-amount-val">Rp 0</h3>
+        </div>
+
+        <!-- ID Transaksi dengan Tombol Salin -->
+        <div class="qris-tx-copy-card">
+          <div class="qris-tx-details">
+            <span class="qris-tx-title">ID Transaksi:</span>
+            <strong id="qrisTxIdDisplay" class="qris-tx-code">-</strong>
+          </div>
+          <button type="button" id="btnCopyTxId" class="btn-copy-tx" title="Salin ID Transaksi">
+            <i class="fa-regular fa-copy"></i> <span>Salin</span>
+          </button>
+        </div>
+
+        <!-- Countdown Timer Sisa Waktu -->
+        <div id="qrisTimerBadge" class="qris-countdown-badge">
+          <i class="fa-regular fa-clock"></i> <span>Selesaikan pembayaran dalam:</span> <strong id="qrisCountdown">60:00</strong>
+        </div>
+
+        <!-- Live Status Pill -->
+        <div id="qrisStatusPill" class="qris-status-box">
+          <div class="spinner" style="width: 18px; height: 18px; border-width: 2px; margin: 0;"></div>
+          <span id="qrisStatusText">Sistem sedang menunggu pembayaran Anda...</span>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="qris-action-wrap">
+          <button type="button" id="manualCheckStatusBtn" class="btn btn-primary btn-qris-check">
+            <i class="fa-solid fa-arrows-rotate"></i> <span>Saya Sudah Bayar / Cek Status</span>
+          </button>
+
+          <!-- Tombol Aksi saat QRIS Kedaluwarsa (1 Jam) -->
+          <div id="qrisExpiredActions" style="display: none; flex-direction: column; gap: 10px; width: 100%;">
+            <button type="button" id="btnRenewQrisRiwayat" class="btn btn-primary btn-qris-check" style="background: linear-gradient(135deg, #e2a865, #b87b32); color: #120c09; font-weight: 800;">
+              <i class="fa-solid fa-rotate-right"></i> <span>Pesan Ulang (QRIS Baru)</span>
+            </button>
+            <button type="button" id="btnCloseExpiredQris" class="btn btn-outline" style="width: 100%; padding: 12px; font-size: 0.9rem;">
+              <i class="fa-solid fa-arrow-left"></i> <span>Tutup & Kembali ke Riwayat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Panduan Cara Bayar Ringkas -->
+        <div class="qris-guide-box">
+          <div class="qris-guide-header">
+            <i class="fa-solid fa-circle-question" style="color: var(--accent-gold);"></i>
+            <strong>Cara Pembayaran Mudah:</strong>
+          </div>
+          <ol class="qris-guide-steps">
+            <li>Buka <strong>BCA, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay, DANA</strong>, dll.</li>
+            <li>Pilih menu <strong>Scan / Bayar QRIS</strong> di aplikasi Anda.</li>
+            <li>Arahkan kamera ke kode QR di layar ini.</li>
+            <li>Periksa nominal dan selesaikan pembayaran dengan PIN Anda.</li>
+            <li>Status pesanan di halaman ini akan terkonfirmasi <strong>LUNAS</strong> secara otomatis.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 2. TAMPILAN BUKTI LUNAS / STRUK SUKSES (TIDAK KELUAR DARI HALAMAN) -->
+      <div id="qrisSuccessView" class="qris-fullscreen-center qris-success-container" style="display: none;">
+        <div class="success-header-badge">
+          <div class="success-check-icon">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2 style="font-size: 1.45rem; color: #fff; margin-top: 10px; font-family: var(--font-display);">PEMBAYARAN BERHASIL!</h2>
+          <span class="status-badge status-available" style="font-size: 0.85rem; padding: 4px 14px; margin-top: 6px; display: inline-flex;">
+            <i class="fa-solid fa-check-double"></i> Terverifikasi Lunas (QRIS)
+          </span>
+        </div>
+
+        <div class="receipt-success-card">
+          <div class="receipt-row">
+            <span>Nominal Pembayaran</span>
+            <strong id="successTotalAmount" style="font-size: 1.25rem; color: #34d399;">Rp 0</strong>
+          </div>
+          <div class="receipt-row">
+            <span>ID Transaksi</span>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <strong id="successTxIdDisplay" style="color: var(--accent-gold-light); font-family: monospace;">-</strong>
+              <button type="button" id="btnCopySuccessTxId" class="btn-copy-tx" style="padding: 2px 8px; font-size: 0.72rem;">
+                <i class="fa-regular fa-copy"></i> Salin
+              </button>
+            </div>
+          </div>
+          <div class="receipt-row">
+            <span>Nama Pemesan</span>
+            <strong id="successCustomerName" style="color: #fff;">-</strong>
+          </div>
+          <div class="receipt-row">
+            <span>Pilihan Tempat</span>
+            <span id="successOrderType" style="color: var(--text-muted); font-size: 0.88rem;">-</span>
+          </div>
+          <div class="receipt-row">
+            <span>Waktu Bayar</span>
+            <span id="successPaidTime" style="color: var(--text-muted); font-size: 0.85rem;">Baru Saja</span>
+          </div>
+          <hr style="border: 0; border-top: 1px dashed var(--border-subtle); margin: 12px 0;">
+          <p style="font-size: 0.84rem; color: var(--accent-gold); text-align: center; margin: 0; line-height: 1.4;">
+            <i class="fa-solid fa-mug-hot"></i> Pesanan Anda telah terkonfirmasi LUNAS dan sedang disiapkan barista Hanako Kopi.
+          </p>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;">
+          <button type="button" id="btnCloseSuccessModal" class="btn btn-primary" style="padding: 13px; font-size: 0.95rem;">
+            <i class="fa-solid fa-check"></i> Selesai & Kembali ke Riwayat
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Detail Struk / E-Receipt -->
   <div id="receiptModal" class="modal-overlay">
     <div class="modal-box" style="max-width: 480px; padding: 28px;">
@@ -112,7 +262,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <!-- App Scripts -->
-  <script src="/js/firebase-config.js?v=20261127_17"></script>
-  <script src="/js/riwayat.js?v=20261127_17"></script>
+  <script src="/js/firebase-config.js?v=20261128_1"></script>
+  <script src="/js/riwayat.js?v=20261128_1"></script>
 </body>
 </html>

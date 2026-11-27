@@ -163,6 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               ${(!isPaid && !isExpired) ? `
+                <button type="button" class="btn btn-primary btn-continue-payment" data-txid="${txId}" style="padding: 7px 15px; font-size: 0.84rem; background: linear-gradient(135deg, #e2a865, #b87b32); color: #120c09; font-weight: 800; border: none; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                  <i class="fa-solid fa-qrcode"></i> Lanjutkan Pembayaran
+                </button>
                 <button type="button" class="btn btn-outline btn-check-status" data-txid="${txId}" style="padding: 7px 14px; font-size: 0.82rem; border-color: var(--accent-gold); color: var(--accent-gold-light);">
                   <i class="fa-solid fa-arrows-rotate"></i> Cek Status
                 </button>
@@ -174,7 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </button>
               ` : ''}
 
-              <button type="button" class="btn btn-primary btn-view-receipt" data-txid="${txId}" style="padding: 7px 16px; font-size: 0.82rem;">
+              <button type="button" class="btn btn-outline btn-view-receipt" data-txid="${txId}" style="padding: 7px 16px; font-size: 0.82rem;">
                 <i class="fa-solid fa-receipt"></i> Lihat Struk
               </button>
             </div>
@@ -216,6 +219,17 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
           console.warn('Copy err:', err);
         }
+      });
+    });
+
+    // Lanjutkan Pembayaran (Hanya jika belum kedaluwarsa)
+    document.querySelectorAll('.btn-continue-payment').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const txId = btn.getAttribute('data-txid');
+        const order = currentOrders.find(o => (o.transactionId || o.id) === txId);
+        if (!order) return;
+
+        continuePayment(order);
       });
     });
 
@@ -288,6 +302,318 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       });
     });
+  };
+
+  // ==========================================
+  // QRIS PAYMENT MODAL LOGIC DI RIWAYAT
+  // ==========================================
+  let activePollInterval = null;
+  let activeCountdownTimer = null;
+  let currentActiveTxId = null;
+  let currentActiveOrder = null;
+
+  const qrisModal = document.getElementById('qrisModal');
+  const closeQrisBtn = document.getElementById('closeQrisBtn');
+  const qrisImage = document.getElementById('qrisImage');
+  const qrisAmount = document.getElementById('qrisAmount');
+  const qrisTxIdDisplay = document.getElementById('qrisTxIdDisplay');
+  const qrisCountdown = document.getElementById('qrisCountdown');
+  const qrisTimerBadge = document.getElementById('qrisTimerBadge');
+  const qrisStatusPill = document.getElementById('qrisStatusPill');
+  const manualCheckStatusBtn = document.getElementById('manualCheckStatusBtn');
+  const qrisExpiredOverlay = document.getElementById('qrisExpiredOverlay');
+  const qrisExpiredActions = document.getElementById('qrisExpiredActions');
+  const btnRenewQrisRiwayat = document.getElementById('btnRenewQrisRiwayat');
+  const btnCloseExpiredQris = document.getElementById('btnCloseExpiredQris');
+  const btnCloseSuccessModal = document.getElementById('btnCloseSuccessModal');
+  const qrisActiveView = document.getElementById('qrisActiveView');
+  const qrisSuccessView = document.getElementById('qrisSuccessView');
+
+  const stopPolling = () => {
+    if (activePollInterval) {
+      clearInterval(activePollInterval);
+      activePollInterval = null;
+    }
+    if (activeCountdownTimer) {
+      clearInterval(activeCountdownTimer);
+      activeCountdownTimer = null;
+    }
+  };
+
+  const closeQrisScreen = () => {
+    stopPolling();
+    if (qrisModal) qrisModal.classList.remove('active');
+    document.body.style.overflow = '';
+    loadInitialOrders();
+  };
+
+  if (closeQrisBtn) closeQrisBtn.addEventListener('click', closeQrisScreen);
+  if (btnCloseExpiredQris) btnCloseExpiredQris.addEventListener('click', closeQrisScreen);
+  if (btnCloseSuccessModal) btnCloseSuccessModal.addEventListener('click', closeQrisScreen);
+
+  // Tombol Pesan Ulang saat expired di layar QRIS
+  if (btnRenewQrisRiwayat) {
+    btnRenewQrisRiwayat.addEventListener('click', () => {
+      stopPolling();
+      if (currentActiveOrder && currentActiveOrder.items) {
+        localStorage.setItem('hanako_reorder_items', JSON.stringify(currentActiveOrder.items));
+        window.location.href = '/#checkout';
+      } else {
+        window.location.href = '/';
+      }
+    });
+  }
+
+  // Polling Status di QRIS Riwayat
+  const startPollingStatus = (txId) => {
+    stopPolling();
+    activePollInterval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/payment/status/${txId}`);
+        const result = await res.json();
+        if (result.success && result.data && result.data.isPaid) {
+          stopPolling();
+          handlePaymentSuccessRiwayat(txId);
+        }
+      } catch (e) {
+        console.warn('Polling status err:', e);
+      }
+    }, 2500);
+  };
+
+  // Handle Payment Expired di Layar QRIS Riwayat
+  const handlePaymentExpiredRiwayat = (txId) => {
+    stopPolling();
+    if (qrisExpiredOverlay) qrisExpiredOverlay.style.display = 'flex';
+    if (qrisTimerBadge) {
+      qrisTimerBadge.classList.add('expired');
+      qrisTimerBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <strong>Waktu 1 Jam Telah Habis (Kedaluwarsa)</strong>`;
+    }
+    if (qrisStatusPill) {
+      qrisStatusPill.className = 'qris-status-box';
+      qrisStatusPill.innerHTML = `
+        <div style="color: #f87171; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <i class="fa-solid fa-ban"></i>
+          <span>Kode QRIS telah kedaluwarsa dan tidak lagi berlaku.</span>
+        </div>
+      `;
+    }
+    if (manualCheckStatusBtn) manualCheckStatusBtn.style.display = 'none';
+    if (qrisExpiredActions) qrisExpiredActions.style.display = 'flex';
+
+    if (db) {
+      db.collection('orders').doc(txId).update({
+        status: 'EXPIRED',
+        expiredAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(() => {});
+    }
+  };
+
+  // Handle Payment Success di Layar QRIS Riwayat
+  const handlePaymentSuccessRiwayat = (txId) => {
+    stopPolling();
+    const successTotalAmount = document.getElementById('successTotalAmount');
+    const successTxIdDisplay = document.getElementById('successTxIdDisplay');
+    const successCustomerName = document.getElementById('successCustomerName');
+    const successOrderType = document.getElementById('successOrderType');
+    const successPaidTime = document.getElementById('successPaidTime');
+
+    if (qrisActiveView) qrisActiveView.style.display = 'none';
+    if (qrisSuccessView) {
+      qrisSuccessView.style.display = 'block';
+      if (successTotalAmount) successTotalAmount.textContent = formatRupiah(currentActiveOrder?.totalAmount || 0);
+      if (successTxIdDisplay) successTxIdDisplay.textContent = txId;
+      if (successCustomerName) successCustomerName.textContent = currentActiveOrder?.customerName || '-';
+      if (successOrderType) successOrderType.textContent = currentActiveOrder?.orderType || 'Dine In';
+      if (successPaidTime) successPaidTime.textContent = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+    }
+
+    if (db) {
+      db.collection('orders').doc(txId).update({
+        status: 'PAID',
+        paidAt: firebase.firestore.FieldValue.serverTimestamp()
+      }).catch(() => {});
+    }
+  };
+
+  // Manual Check Status Button di Layar QRIS Riwayat
+  if (manualCheckStatusBtn) {
+    manualCheckStatusBtn.addEventListener('click', async () => {
+      if (!currentActiveTxId) return;
+      manualCheckStatusBtn.disabled = true;
+      manualCheckStatusBtn.innerHTML = `<div class="spinner" style="width: 16px; height: 16px; border-width: 2px; display: inline-block;"></div> <span>Sedang Memverifikasi...</span>`;
+
+      try {
+        const res = await fetch(`/api/payment/status/${currentActiveTxId}`);
+        const result = await res.json();
+        if (result.success && result.data && result.data.isPaid) {
+          stopPolling();
+          handlePaymentSuccessRiwayat(currentActiveTxId);
+        } else {
+          if (qrisStatusPill) {
+            qrisStatusPill.innerHTML = `
+              <div style="color: #f59e0b; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>Pembayaran belum terdeteksi. Harap pastikan transfer QRIS Anda di aplikasi sudah selesai.</span>
+              </div>
+            `;
+            qrisStatusPill.classList.remove('shake');
+            void qrisStatusPill.offsetWidth;
+            qrisStatusPill.classList.add('shake');
+          }
+        }
+      } catch (err) {
+        if (qrisStatusPill) {
+          qrisStatusPill.innerHTML = `
+            <div style="color: #f87171; display: flex; align-items: center; justify-content: center; gap: 8px;">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <span>Gagal cek status: ${err.message}.</span>
+            </div>
+          `;
+        }
+      } finally {
+        manualCheckStatusBtn.disabled = false;
+        manualCheckStatusBtn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> <span>Saya Sudah Bayar / Cek Status</span>`;
+      }
+    });
+  }
+
+  // Tombol Salin ID Transaksi di Layar QRIS Riwayat
+  const setupCopyRiwayatTx = (btnId) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      if (!currentActiveTxId) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(currentActiveTxId);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = currentActiveTxId;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        btn.innerHTML = `<i class="fa-solid fa-check" style="color: #34d399;"></i> <span style="color: #34d399;">Tersalin!</span>`;
+        setTimeout(() => {
+          btn.innerHTML = `<i class="fa-regular fa-copy"></i> <span>Salin</span>`;
+        }, 2000);
+      } catch (e) {}
+    });
+  };
+  setupCopyRiwayatTx('btnCopyTxId');
+  setupCopyRiwayatTx('btnCopySuccessTxId');
+
+  // Buka Layar QRIS untuk Lanjutkan Pembayaran
+  const openQrisModal = (order, qrUrl, secondsLeft) => {
+    const txId = order.transactionId || order.id;
+    currentActiveTxId = txId;
+    currentActiveOrder = order;
+
+    if (qrisActiveView) qrisActiveView.style.display = 'block';
+    if (qrisSuccessView) qrisSuccessView.style.display = 'none';
+    if (qrisExpiredOverlay) qrisExpiredOverlay.style.display = 'none';
+    if (qrisExpiredActions) qrisExpiredActions.style.display = 'none';
+
+    if (qrisImage) qrisImage.src = qrUrl;
+    if (qrisAmount) qrisAmount.textContent = formatRupiah(order.totalAmount);
+    if (qrisTxIdDisplay) qrisTxIdDisplay.textContent = txId;
+
+    if (qrisTimerBadge) {
+      qrisTimerBadge.classList.remove('expired');
+      qrisTimerBadge.innerHTML = `<i class="fa-regular fa-clock"></i> <span>Selesaikan pembayaran dalam:</span> <strong id="qrisCountdown">60:00</strong>`;
+    }
+
+    if (manualCheckStatusBtn) {
+      manualCheckStatusBtn.style.display = 'flex';
+      manualCheckStatusBtn.disabled = false;
+      manualCheckStatusBtn.innerHTML = `<i class="fa-solid fa-arrows-rotate"></i> <span>Saya Sudah Bayar / Cek Status</span>`;
+    }
+
+    if (qrisStatusPill) {
+      qrisStatusPill.className = 'qris-status-box';
+      qrisStatusPill.innerHTML = `
+        <div class="spinner" style="width: 16px; height: 16px; border-width: 2px; margin: 0;"></div>
+        <span id="qrisStatusText">Sistem sedang menunggu pembayaran Anda...</span>
+      `;
+    }
+
+    // Countdown Timer dari sisa waktu detik
+    let timeLeft = secondsLeft;
+    if (activeCountdownTimer) clearInterval(activeCountdownTimer);
+    activeCountdownTimer = setInterval(() => {
+      timeLeft--;
+      if (timeLeft <= 0) {
+        clearInterval(activeCountdownTimer);
+        handlePaymentExpiredRiwayat(txId);
+      } else {
+        const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+        const s = (timeLeft % 60).toString().padStart(2, '0');
+        const countdownEl = document.getElementById('qrisCountdown');
+        if (countdownEl) countdownEl.textContent = `${m}:${s}`;
+      }
+    }, 1000);
+
+    qrisModal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    qrisModal.scrollTop = 0;
+
+    startPollingStatus(txId);
+  };
+
+  // Fungsi Lanjutkan Pembayaran (Hanya jika belum kedaluwarsa)
+  const continuePayment = async (order) => {
+    const txId = order.transactionId || order.id;
+    const orderDateMs = order.createdAt ? (order.createdAt.toDate ? order.createdAt.toDate().getTime() : new Date(order.createdAt).getTime()) : 0;
+    const elapsedSeconds = orderDateMs > 0 ? Math.floor((Date.now() - orderDateMs) / 1000) : 0;
+    const remainingSeconds = 3600 - elapsedSeconds;
+
+    // APABILA SUDAH KEDALUWARSA: JANGAN TAMPILKAN QRIS!
+    if (remainingSeconds <= 0 || order.status === 'EXPIRED') {
+      Swal.fire({
+        icon: 'warning',
+        title: 'QRIS Kedaluwarsa',
+        text: 'Batas waktu 1 jam telah berakhir. Kode QRIS sudah kedaluwarsa dan tidak lagi ditampilkan. Silakan pesan ulang untuk mendapatkan QRIS baru.',
+        background: '#201712',
+        color: '#fbf6f0'
+      });
+      if (db) {
+        db.collection('orders').doc(txId).update({ status: 'EXPIRED' }).catch(() => {});
+      }
+      loadInitialOrders();
+      return;
+    }
+
+    // JIKA MASIH BERLAKU: CARI QR URL DAN TAMPILKAN
+    let qrUrl = order.qrCodeUrl;
+    if (!qrUrl) {
+      try {
+        const res = await fetch(`/api/payment/status/${txId}`);
+        const resData = await res.json();
+        if (resData.success && resData.data && resData.data.qrCodeUrl) {
+          qrUrl = resData.data.qrCodeUrl;
+          order.qrCodeUrl = qrUrl;
+        }
+      } catch (e) {
+        console.warn('Fetch qr url err:', e);
+      }
+    }
+
+    if (!qrUrl) {
+      Swal.fire({
+        icon: 'info',
+        title: 'QRIS Tidak Ditemukan',
+        text: 'Kode QR tidak dapat dimuat. Silakan gunakan tombol Pesan Ulang untuk membuat QRIS baru.',
+        background: '#201712',
+        color: '#fbf6f0'
+      });
+      return;
+    }
+
+    openQrisModal(order, qrUrl, remainingSeconds);
   };
 
   // Open Receipt Modal
