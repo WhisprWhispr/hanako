@@ -189,31 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         });
 
-        if (currentAdminMenus.length === 0) {
-          const sampleItem = {
-            id: 'hanako-menu-01',
-            name: 'Kopi Susu Gula Aren Hanako',
-            category: 'Signature',
-            price: 18000,
-            badge: 'Best Seller',
-            description: 'Seduhan kopi espresso mantap berpadu susu murni segar dan gula aren murni, legit gurih khas angkringan malam.',
-            imageUrl: 'https://res.cloudinary.com/j7mhc4ww/image/upload/v1795770924/hanako_menu/kopi_susu_hanako_special.jpg',
-            imagePublicId: 'hanako_menu/kopi_susu_hanako_special',
-            isAvailable: true
-          };
-          currentAdminMenus.push(sampleItem);
-          activeCount = 1;
-          outCount = 0;
-
-          if (auth.currentUser) {
-            db.collection('menus').doc('hanako-menu-01').set({
-              ...sampleItem,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }).catch(e => console.warn('Auto seed note:', e));
-          }
-        }
-
         // Update stats
         statTotalMenu.textContent = currentAdminMenus.length;
         statActiveMenu.textContent = activeCount;
@@ -222,19 +197,9 @@ document.addEventListener('DOMContentLoaded', () => {
         renderAdminTable(currentAdminMenus);
       }, (error) => {
         console.warn('Database note:', error);
-        currentAdminMenus = [{
-          id: 'hanako-menu-01',
-          name: 'Kopi Susu Gula Aren Hanako',
-          category: 'Signature',
-          price: 18000,
-          badge: 'Best Seller',
-          description: 'Seduhan kopi espresso mantap berpadu susu murni segar dan gula aren murni, legit gurih khas angkringan malam.',
-          imageUrl: 'https://res.cloudinary.com/j7mhc4ww/image/upload/v1795770924/hanako_menu/kopi_susu_hanako_special.jpg',
-          imagePublicId: 'hanako_menu/kopi_susu_hanako_special',
-          isAvailable: true
-        }];
-        statTotalMenu.textContent = 1;
-        statActiveMenu.textContent = 1;
+        currentAdminMenus = [];
+        statTotalMenu.textContent = 0;
+        statActiveMenu.textContent = 0;
         statOutOfStock.textContent = 0;
         renderAdminTable(currentAdminMenus);
       });

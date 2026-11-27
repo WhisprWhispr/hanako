@@ -274,24 +274,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  // 1 Menu Utama Hanako Kopi (Foto Cloudinary Aktif)
-  const defaultSampleMenu = [{
-    id: 'hanako-menu-01',
-    name: 'Kopi Susu Gula Aren Hanako',
-    category: 'Signature',
-    price: 18000,
-    badge: 'Best Seller',
-    description: 'Seduhan kopi espresso mantap berpadu susu murni segar dan gula aren murni, legit gurih khas angkringan malam.',
-    image: 'https://res.cloudinary.com/j7mhc4ww/image/upload/v1795770924/hanako_menu/kopi_susu_hanako_special.jpg',
-    imageUrl: 'https://res.cloudinary.com/j7mhc4ww/image/upload/v1795770924/hanako_menu/kopi_susu_hanako_special.jpg',
-    imagePublicId: 'hanako_menu/kopi_susu_hanako_special',
-    isAvailable: true
-  }];
-
   // Load Menus from Database
   const loadMenusFromFirebase = () => {
     if (!db) {
-      allMenuItems = [...defaultSampleMenu];
+      allMenuItems = [];
       renderMenus();
       return;
     }
@@ -302,13 +288,11 @@ document.addEventListener('DOMContentLoaded', () => {
         snapshot.forEach((doc) => {
           allMenuItems.push({ id: doc.id, ...doc.data() });
         });
-      } else {
-        allMenuItems = [...defaultSampleMenu];
       }
       renderMenus();
     }, (error) => {
       console.warn('Database note:', error);
-      allMenuItems = [...defaultSampleMenu];
+      allMenuItems = [];
       renderMenus();
     });
   };
