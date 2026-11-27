@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }) + ' WIB';
   };
 
-  // Load Initial Orders (from LocalStorage & Firestore)
+  // Load Initial Orders - HANYA PESANAN PRIBADI USER DARI PERANGKAT INI (LOCALSTORAGE)
   const loadInitialOrders = async () => {
     let localOrders = [];
     try {
@@ -48,40 +48,44 @@ document.addEventListener('DOMContentLoaded', () => {
       console.warn('Local storage parse error:', e);
     }
 
-    if (!db) {
-      currentOrders = localOrders;
+    // Jika tidak ada pesanan di perangkat ini, langsung tampilkan status kosong
+    if (!localOrders || localOrders.length === 0) {
+      currentOrders = [];
       renderOrdersList(currentOrders);
       return;
     }
 
-    // Ambil dari Firestore
-    try {
-      const snap = await db.collection('orders').orderBy('createdAt', 'desc').limit(25).get();
-      if (!snap.empty) {
-        const firestoreOrders = [];
-        snap.forEach(doc => {
-          firestoreOrders.push({ id: doc.id, ...doc.data() });
-        });
-
-        // Merge firestore with local
-        const mergedMap = new Map();
-        firestoreOrders.forEach(o => mergedMap.set(o.transactionId || o.id, o));
-        localOrders.forEach(o => {
-          if (!mergedMap.has(o.transactionId)) {
-            mergedMap.set(o.transactionId, o);
-          }
-        });
-
-        currentOrders = Array.from(mergedMap.values());
-      } else {
-        currentOrders = localOrders;
-      }
-    } catch (err) {
-      console.warn('Firestore load fallback to local:', err);
-      currentOrders = localOrders;
-    }
-
+    // Tampilkan pesanan lokal terlebih dahulu
+    currentOrders = localOrders;
     renderOrdersList(currentOrders);
+
+    // Sinkronkan status realtime HANYA untuk pesanan milik user ini (TIDAK MENGAMBIL PESANAN ORANG LAIN)
+    if (db) {
+      try {
+        const syncedOrders = await Promise.all(localOrders.map(async (item) => {
+          const txId = item.transactionId || item.id;
+          if (!txId) return item;
+          try {
+            const docSnap = await db.collection('orders').doc(txId).get();
+            if (docSnap.exists) {
+              const data = docSnap.data();
+              return { ...item, ...data, id: docSnap.id };
+            }
+          } catch (e) {
+            console.warn('Sync order failed for', txId, e);
+          }
+          return item;
+        }));
+
+        currentOrders = syncedOrders;
+        try {
+          localStorage.setItem('hanako_orders', JSON.stringify(syncedOrders));
+        } catch (e) {}
+        renderOrdersList(currentOrders);
+      } catch (err) {
+        console.warn('Sync error:', err);
+      }
+    }
   };
 
   // Render List
@@ -90,9 +94,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ordersListContainer.innerHTML = `
         <div style="text-align: center; padding: 60px 20px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);">
           <i class="fa-solid fa-receipt" style="font-size: 3rem; color: var(--accent-gold); margin-bottom: 16px; display: block;"></i>
-          <h3 style="color: #fff; margin-bottom: 8px;">Belum Ada Riwayat Transaksi</h3>
-          <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 420px; margin: 0 auto 20px;">
-            Anda belum memiliki riwayat pesanan kopi. Silakan pesan menu kopi nikmat Hanako Kopi sekarang!
+          <h3 style="color: #fff; margin-bottom: 8px;">Belum Ada Riwayat Transaksi Anda</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; max-width: 440px; margin: 0 auto 20px; line-height: 1.5;">
+            Belum ada pesanan yang dibuat melalui perangkat ini. Riwayat pesanan bersifat pribadi dan hanya pesanan Anda yang akan tersimpan di sini.
           </p>
           <a href="/" class="btn btn-primary" style="padding: 10px 24px;">Pesan Kopi Sekarang</a>
         </div>
@@ -367,21 +371,98 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Search Filter Handler
-  const doSearch = () => {
-    const q = orderSearchInput.value.trim().toLowerCase();
+  const doSearch = async () => {
+    const rawQ = orderSearchInput.value.trim();
+    const q = rawQ.toLowerCase();
+
     if (!q) {
       renderOrdersList(currentOrders);
       return;
     }
 
-    const filtered = currentOrders.filter(o => {
+    // 1. Cek di daftar pesanan pribadi milik user sendiri terlebih dahulu
+    const filteredLocal = currentOrders.filter(o => {
       const matchTx = (o.transactionId || o.id || '').toLowerCase().includes(q);
       const matchPhone = (o.customerPhone || '').toLowerCase().includes(q);
       const matchName = (o.customerName || '').toLowerCase().includes(q);
       return matchTx || matchPhone || matchName;
     });
 
-    renderOrdersList(filtered);
+    if (filteredLocal.length > 0) {
+      renderOrdersList(filteredLocal);
+      return;
+    }
+
+    // 2. Jika tidak ada di lokal dan Firestore tersedia, izinkan pencarian spesifik HANYA untuk ID Transaksi atau No WhatsApp user
+    if (db) {
+      ordersListContainer.innerHTML = `
+        <div style="text-align: center; padding: 40px; color: var(--text-muted);">
+          <div class="spinner" style="width: 28px; height: 28px; border-width: 2px;"></div>
+          Mencari pesanan Anda...
+        </div>
+      `;
+
+      try {
+        let foundOrders = [];
+
+        // Jika pencarian adalah ID transaksi (HNK-... atau ORD-...)
+        if (q.startsWith('hnk-') || q.startsWith('ord-')) {
+          const docSnap = await db.collection('orders').doc(rawQ.toUpperCase()).get();
+          if (docSnap.exists) {
+            foundOrders.push({ id: docSnap.id, ...docSnap.data() });
+          }
+        } 
+        // Jika pencarian adalah nomor WhatsApp (minimal 8 angka)
+        else if (/^[0-9+]{8,16}$/.test(rawQ.replace(/\s+/g, ''))) {
+          const cleanPhone = rawQ.replace(/\s+/g, '');
+          const snap = await db.collection('orders').where('customerPhone', '==', cleanPhone).limit(10).get();
+          if (!snap.empty) {
+            snap.forEach(d => foundOrders.push({ id: d.id, ...d.data() }));
+          }
+        }
+
+        if (foundOrders.length > 0) {
+          // Tambahkan ke riwayat lokal agar tersimpan di perangkat ini
+          try {
+            let localOrders = JSON.parse(localStorage.getItem('hanako_orders') || '[]');
+            foundOrders.forEach(fo => {
+              if (!localOrders.some(lo => (lo.transactionId || lo.id) === (fo.transactionId || fo.id))) {
+                localOrders.unshift(fo);
+              }
+            });
+            localStorage.setItem('hanako_orders', JSON.stringify(localOrders.slice(0, 30)));
+            currentOrders = localOrders;
+          } catch (e) {}
+
+          renderOrdersList(foundOrders);
+          return;
+        }
+      } catch (err) {
+        console.warn('Search firestore err:', err);
+      }
+    }
+
+    // Jika tidak ditemukan
+    ordersListContainer.innerHTML = `
+      <div style="text-align: center; padding: 50px 20px; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);">
+        <i class="fa-solid fa-magnifying-glass" style="font-size: 2.5rem; color: var(--text-dim); margin-bottom: 12px; display: block;"></i>
+        <h4 style="color: #fff; margin-bottom: 6px;">Pesanan Tidak Ditemukan</h4>
+        <p style="color: var(--text-muted); font-size: 0.88rem; max-width: 440px; margin: 0 auto 16px;">
+          Tidak ada pesanan milik Anda yang cocok dengan pencarian "<strong>${rawQ}</strong>". Pastikan ID Transaksi atau nomor WhatsApp sudah benar.
+        </p>
+        <button type="button" class="btn btn-outline" id="btnResetSearch" style="padding: 8px 18px; font-size: 0.85rem;">
+          <i class="fa-solid fa-rotate-left"></i> Tampilkan Semua Pesanan Saya
+        </button>
+      </div>
+    `;
+
+    const btnResetSearch = document.getElementById('btnResetSearch');
+    if (btnResetSearch) {
+      btnResetSearch.addEventListener('click', () => {
+        orderSearchInput.value = '';
+        renderOrdersList(currentOrders);
+      });
+    }
   };
 
   if (searchOrderBtn) searchOrderBtn.addEventListener('click', doSearch);
